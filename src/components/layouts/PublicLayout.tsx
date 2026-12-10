@@ -1,0 +1,348 @@
+import { Outlet, Link, useLocation, useOutletContext } from 'react-router-dom';
+import { Menu, X, ArrowUpRight, MessageCircle, Mail, Phone, ChevronRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Button } from '@/src/components/ui/Button';
+import { BrandMark } from '@/src/components/brand/BrandMark';
+import { motion, AnimatePresence, useScroll } from 'motion/react';
+import { cn } from '@/src/lib/utils';
+import { WHATSAPP_CONFIG, EMAIL_CONFIG } from '@/src/constants';
+
+import { useSiteSettings, type SiteSettings } from '@/src/hooks/useSiteSettings';
+
+interface PublicSiteContext {
+  settings: SiteSettings | null;
+  contactEmail: string;
+  whatsappUrl: string;
+}
+
+export function usePublicSite() {
+  return useOutletContext<PublicSiteContext>();
+}
+
+export function PublicLayout() {
+  const { settings } = useSiteSettings();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const { pathname } = useLocation();
+  const { scrollYProgress } = useScroll();
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 16);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [pathname]);
+
+  const navLinks = [
+    { name: 'Soluções', href: '/solucoes' },
+    { name: 'Serviços', href: '/servicos' },
+    { name: 'Portfólio', href: '/portfolio' },
+    { name: 'Sobre', href: '/sobre' },
+    { name: 'Blog', href: '/blog' },
+  ];
+
+  const isLinkActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+
+  const contactEmail = settings?.main_email?.trim() || EMAIL_CONFIG.address;
+  const whatsapp = settings?.main_whatsapp?.replace(/\D/g, '');
+  const whatsappNumber = whatsapp?.length === 11 || whatsapp?.length === 10 ? '55' + whatsapp : whatsapp;
+  const whatsappUrl = `https://wa.me/${whatsappNumber || WHATSAPP_CONFIG.number}?text=${encodeURIComponent(
+    WHATSAPP_CONFIG.defaultMessage
+  )}`;
+
+  return (
+    <div className="flex flex-col min-h-screen bg-surface text-dark">
+      {/* Monolithic Obsidian 3-Zone Top Bar */}
+      <header
+        className={cn(
+          'sticky top-0 z-50 h-[72px] flex items-center border-b border-graphite-border transition-colors duration-200',
+          scrolled
+            ? 'bg-dark/95 backdrop-blur-md shadow-[var(--shadow-elevated)]'
+            : 'bg-dark'
+        )}
+      >
+        <motion.div
+          style={{ scaleX: scrollYProgress }}
+          className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary origin-left pointer-events-none"
+          aria-hidden="true"
+        />
+        <div className="section-container flex items-center justify-between gap-3 lg:gap-8">
+          {/* Zone 1: Single-line Brand Mark */}
+          <Link to="/" aria-label="Life DevTech — Página inicial" className="shrink-0">
+            <BrandMark variant="dark" />
+          </Link>
+
+          {/* Zone 2: 5 concise single-line text links */}
+          <nav aria-label="Navegação principal" className="hidden lg:flex items-center gap-7">
+            {navLinks.map((link) => {
+              const active = isLinkActive(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  to={link.href}
+                  className={cn(
+                    'relative py-1 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150',
+                    active
+                      ? 'text-white font-semibold'
+                      : 'text-zinc-400 hover:text-white'
+                  )}
+                >
+                  {link.name}
+                  <span
+                    className={cn(
+                      'absolute left-0 right-0 -bottom-1 h-[2px] bg-primary transition-transform duration-200 origin-left',
+                      active ? 'scale-x-100' : 'scale-x-0'
+                    )}
+                  />
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Zone 3: 1 Primary Action + Mobile Drawer Toggle */}
+          <div className="flex items-center gap-3 shrink-0">
+            <Button asChild size="md" variant="primary" className="hidden md:inline-flex">
+              <Link to="/orcamento">
+                Iniciar Projeto
+                <ArrowUpRight className="ml-1.5 w-4 h-4" />
+
+              </Link>
+            </Button>
+
+            <button
+              type="button"
+              aria-label={isMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-navigation"
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-graphite-border bg-graphite text-white hover:border-zinc-500 transition-colors"
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+            >
+              {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Drawer */}
+        <AnimatePresence>
+          {isMenuOpen && (
+            <motion.div
+              id="mobile-navigation"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18 }}
+              className="lg:hidden absolute top-[72px] left-0 w-full bg-dark border-b border-graphite-border shadow-[var(--shadow-elevated)]"
+            >
+              <div className="section-container py-6 space-y-2">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    to={link.href}
+                    className={cn(
+                      'flex items-center justify-between py-3 px-3 rounded-lg text-base font-display font-semibold transition-colors',
+                      isLinkActive(link.href)
+                        ? 'text-white bg-primary/15 border border-primary/30'
+                        : 'text-zinc-300 hover:bg-white/5 hover:text-white'
+                    )}
+                  >
+                    <span>{link.name}</span>
+                    <ChevronRight className="w-4 h-4 text-zinc-500" />
+                  </Link>
+                ))}
+                <div className="pt-4 mt-4 border-t border-graphite-border flex flex-col gap-3">
+                  <Button asChild className="w-full" size="lg">
+                    <Link to="/orcamento">
+                      Iniciar Projeto
+
+                    </Link>
+                  </Button>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg border border-graphite-border text-sm font-semibold text-white hover:bg-white/5 transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4 text-primary" />
+                    <span>Atendimento via WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-grow">
+        <Outlet context={{ settings, contactEmail, whatsappUrl } satisfies PublicSiteContext} />
+      </main>
+
+      {/* Compact WhatsApp Floating Action */}
+      <a
+        href={whatsappUrl}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Falar com a Life DevTech no WhatsApp"
+        className="fixed bottom-5 right-5 z-40 h-12 w-12 sm:h-13 sm:w-13 rounded-xl bg-dark text-white border border-graphite-border shadow-[var(--shadow-elevated)] flex items-center justify-center hover:bg-primary hover:border-primary transition-colors duration-150"
+      >
+        <MessageCircle className="w-5 h-5" />
+      </a>
+
+      {/* Institutional Footer */}
+      <footer className="bg-dark text-white border-t border-graphite-border">
+        <div className="section-container py-16 lg:py-20">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 pb-14 border-b border-graphite-border">
+            {/* Brand & Positioning Column */}
+            <div className="lg:col-span-4 space-y-6">
+              <Link to="/" aria-label="Life DevTech">
+                <BrandMark variant="dark" />
+              </Link>
+              <p className="text-zinc-400 text-sm leading-relaxed max-w-sm">
+                Empresa de tecnologia aplicada que projeta sistemas proprietários, agentes autônomos, modelos especializados de IA e infraestrutura digital para operações empresariais.
+              </p>
+              <div className="space-y-2.5 text-sm text-zinc-300">
+                <a
+                  href={`mailto:${contactEmail}`}
+                  className="flex items-center gap-2.5 hover:text-white transition-colors"
+                >
+                  <Mail className="w-4 h-4 text-primary shrink-0" />
+                  <span>{contactEmail}</span>
+                </a>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-2.5 hover:text-white transition-colors"
+                >
+                  <Phone className="w-4 h-4 text-primary shrink-0" />
+                  <span className="tabular-metrics">+55 11 92055-9685</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Competences */}
+            <div className="lg:col-span-3 space-y-4">
+              <h4 className="text-xs font-mono font-semibold uppercase tracking-widest text-zinc-400">
+                Engenharia &amp; IA
+              </h4>
+              <ul className="space-y-3 text-sm text-zinc-300">
+                <li>
+                  <Link to="/servicos/automacoes" className="hover:text-white transition-colors">
+                    Agentes Autônomos &amp; IA Aplicada
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/servicos/sistemas-web" className="hover:text-white transition-colors">
+                    Sistemas Proprietários
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/servicos/paineis-admin" className="hover:text-white transition-colors">
+                    Inteligência Operacional
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/servicos/sites-profissionais" className="hover:text-white transition-colors">
+                    Plataformas Digitais Premium
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/servicos/ecommerce" className="hover:text-white transition-colors">
+                    Infraestrutura de Venda Digital
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Institutional */}
+            <div className="lg:col-span-2 space-y-4">
+              <h4 className="text-xs font-mono font-semibold uppercase tracking-widest text-zinc-400">
+                Empresa
+              </h4>
+              <ul className="space-y-3 text-sm text-zinc-300">
+                <li>
+                  <Link to="/solucoes" className="hover:text-white transition-colors">
+                    Arquitetura de IA
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/portfolio" className="hover:text-white transition-colors">
+                    Ativos &amp; Sistemas
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/sobre" className="hover:text-white transition-colors">
+                    Sobre a Empresa
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/processo" className="hover:text-white transition-colors">
+                    Método Técnico
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/blog" className="hover:text-white transition-colors">
+                    Publicações
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Commercial & Ecosystem */}
+            <div className="lg:col-span-3 space-y-5">
+              <h4 className="text-xs font-mono font-semibold uppercase tracking-widest text-zinc-400">
+                Diagnóstico &amp; Acesso
+              </h4>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Atendimento executivo e técnico de segunda a sexta, das 09h às 18h. Análise de escopo e retorno em até 24h úteis.
+              </p>
+              <div className="flex flex-col gap-2.5">
+                <Button asChild variant="primary" size="md" className="w-full">
+                  <Link to="/orcamento">
+                    Solicitar Diagnóstico
+
+                  </Link>
+                </Button>
+                <Link
+                  to="/admin/login"
+                  className="text-xs font-mono text-zinc-400 hover:text-white transition-colors py-1"
+                >
+                  Acesso Administrativo →
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Ecosystem & Legal Bottom Row */}
+          <div className="pt-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-1.5">
+              <p className="text-xs text-zinc-400">
+                © {new Date().getFullYear()} Life DevTech | Engenharia de Software, Sistemas e Inteligência Aplicada.
+              </p>
+              <p className="text-xs text-zinc-500">
+                Operação tecnológica independente integrada ao ecossistema{' '}
+                <span className="text-zinc-300 font-medium">Hub LE FREIRE</span>.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-6 text-xs text-zinc-400">
+              <Link to="/planos" className="hover:text-white transition-colors">
+                Modelos de Projeto
+              </Link>
+              <Link to="/legal/privacidade" className="hover:text-white transition-colors">
+                Privacidade
+              </Link>
+              <Link to="/legal/termos" className="hover:text-white transition-colors">
+                Termos de Uso
+              </Link>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

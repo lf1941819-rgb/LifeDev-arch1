@@ -1,5 +1,6 @@
 {
   "name": "Life Dev | Sites & Sistemas",
-  "description": "Empresa especializada em sites profissionais, landing pages e sistemas sob medida com padrão visual premium e foco em conversão.",
-  "requestFramePermissions": []
+  "description": "Plataforma digital empresarial de alto nível com site público premium e painel administrativo operacional integrado ao Supabase e Stripe.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
 }
