@@ -1,5 +1,7 @@
 # Integração de Pagamentos Life Dev
 
+O pagamento online está indisponível até a conexão de um provedor real. As rotas de criação e webhook retornam 503 e a página /pagamento oferece o contato comercial. Os exemplos deste documento descrevem a arquitetura de integração.
+
 Estrutura profissional para recebimento de pagamentos via PIX e Checkout Externo.
 
 ## Arquitetura
