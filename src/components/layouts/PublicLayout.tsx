@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation, useOutletContext } from 'react-router-dom';
-import { Menu, X, ArrowUpRight, MessageCircle, Mail, Phone, ChevronRight } from 'lucide-react';
+import { Menu, X, ArrowUpRight, MessageCircle, Mail, Phone, ChevronRight, Instagram, Linkedin } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Button } from '@/src/components/ui/Button';
 import { BrandMark } from '@/src/components/brand/BrandMark';
@@ -8,6 +8,11 @@ import { cn } from '@/src/lib/utils';
 import { WHATSAPP_CONFIG, EMAIL_CONFIG } from '@/src/constants';
 
 import { useSiteSettings, type SiteSettings } from '@/src/hooks/useSiteSettings';
+
+const socialLinks = [
+  { name: 'Instagram', href: 'https://www.instagram.com/leandro.estrategia/', Icon: Instagram },
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/leandro-freire-9b3230450/', Icon: Linkedin },
+];
 
 interface PublicSiteContext {
   settings: SiteSettings | null;
@@ -224,6 +229,20 @@ export function PublicLayout() {
                   <Phone className="w-4 h-4 text-primary shrink-0" />
                   <span className="tabular-metrics">+55 11 92055-9685</span>
                 </a>
+                <nav aria-label="Redes sociais" className="flex gap-2 pt-1">
+                  {socialLinks.map(({ name, href, Icon }) => (
+                    <a
+                      key={name}
+                      href={href}
+                      aria-label={name}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex size-11 items-center justify-center rounded-lg border border-graphite-border text-zinc-300 transition-colors hover:border-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                      <Icon aria-hidden="true" className="size-5" />
+                    </a>
+                  ))}
+                </nav>
               </div>
             </div>
 
