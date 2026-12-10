@@ -434,7 +434,8 @@ export const WHATSAPP_CONFIG = {
 };
 
 export const EMAIL_CONFIG = {
-  address: 'contato@lifedevtech.com.br',
+  address: 'lefreiregeranuncios@gmail.com',
+  previousAddress: 'contato@lifedevtech.com.br',
 };
 
 export interface EnterpriseSolutionArea {

@@ -47,7 +47,10 @@ export function PublicLayout() {
   const isLinkActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
 
-  const contactEmail = settings?.main_email?.trim() || EMAIL_CONFIG.address;
+  const configuredEmail = settings?.main_email?.trim();
+  const contactEmail = !configuredEmail || configuredEmail.toLowerCase() === EMAIL_CONFIG.previousAddress
+    ? EMAIL_CONFIG.address
+    : configuredEmail;
   const whatsapp = settings?.main_whatsapp?.replace(/\D/g, '');
   const whatsappNumber = whatsapp?.length === 11 || whatsapp?.length === 10 ? '55' + whatsapp : whatsapp;
   const whatsappUrl = `https://wa.me/${whatsappNumber || WHATSAPP_CONFIG.number}?text=${encodeURIComponent(
