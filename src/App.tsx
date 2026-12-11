@@ -138,7 +138,7 @@ export default function App() {
                   element={
                     <AdminSectionPlaceholder
                       title="Publicações do Blog"
-                      description="Artigos técnicos e estratégicos publicados."
+                      description="Postagens cadastradas na base de conteúdo."
                       mode="blog"
                     />
                   }

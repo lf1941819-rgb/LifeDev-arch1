@@ -1,4 +1,5 @@
-import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, Link, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
+import type { AdminSession } from '@/src/components/admin/AuthGuard';
 import {
   LayoutDashboard,
   FileText,
@@ -20,6 +21,7 @@ import { cn } from '@/src/lib/utils';
 import { BrandMark } from '@/src/components/brand/BrandMark';
 
 export function AdminLayout() {
+  const { email } = useOutletContext<AdminSession>();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [isSidebarOpen, setSidebarOpen] = useState(true);
@@ -156,7 +158,7 @@ export function AdminLayout() {
           <div className="flex items-center gap-3 shrink-0">
             <div className="text-right hidden sm:block">
               <p className="text-xs font-semibold text-dark">Administração Life DevTech</p>
-              <p className="text-[11px] font-mono text-ink-subtle">contato@lifedevtech.com.br</p>
+              {email && <p className="text-[11px] font-mono text-ink-subtle">{email}</p>}
             </div>
             <div className="w-10 h-10 rounded-lg bg-dark text-white flex items-center justify-center font-mono text-xs font-semibold">
               LD

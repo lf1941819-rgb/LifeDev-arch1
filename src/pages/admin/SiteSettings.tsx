@@ -25,6 +25,8 @@ type SettingsFormData = z.infer<typeof settingsSchema>;
 
 export function SiteSettings() {
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [hasSettings, setHasSettings] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null);
 
@@ -34,9 +36,11 @@ export function SiteSettings() {
 
   useEffect(() => {
     async function load() {
-      const { data } = await getSiteSettings();
-      if (data) {
-        reset(data);
+      const result = await getSiteSettings().catch(() => null);
+      setLoadFailed(!result || Boolean(result.error));
+      if (result?.data) {
+        reset(result.data);
+        setHasSettings(true);
       }
       setLoading(false);
     }
@@ -50,6 +54,7 @@ export function SiteSettings() {
     if (error) {
       setStatus({ type: 'error', message: 'Erro ao salvar configurações.' });
     } else {
+      setHasSettings(true);
       setStatus({ type: 'success', message: 'Configurações salvas com sucesso!' });
       setTimeout(() => setStatus(null), 3000);
     }
@@ -57,6 +62,7 @@ export function SiteSettings() {
   };
 
   if (loading) return <div className="p-8 text-center">Carregando configurações...</div>;
+  if (loadFailed) return <p role="status" className="p-8 text-center text-sm text-zinc-500">Configurações indisponíveis.</p>;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="max-w-4xl space-y-8">
@@ -70,6 +76,8 @@ export function SiteSettings() {
           {saving ? 'Salvando...' : 'Salvar Alterações'}
         </Button>
       </div>
+
+      {!hasSettings && <p role="status" className="text-sm text-zinc-500">Nenhuma configuração cadastrada.</p>}
 
       <div className="grid gap-8">
         {/* Institucional */}

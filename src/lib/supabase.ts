@@ -47,9 +47,42 @@ export const authService = {
   async getProfile(userId: string) {
     const supabase = await getSupabase();
     if (!supabase) return { data: null, error: 'Not configured' };
-    return await supabase.from('profiles').select('*').eq('id', userId).single();
+    return await supabase.from('profiles').select('role, is_active').eq('id', userId).maybeSingle();
   }
 };
+
+type DashboardLead = {
+  id: string;
+  name: string;
+  email: string;
+  company: string | null;
+  service_interest: string | null;
+  created_at: string;
+};
+
+export async function getDashboardData() {
+  const supabase = await getSupabase();
+  if (!supabase) return null;
+
+  const [leads, newLeads, portfolio, posts] = await Promise.all([
+    supabase.from('contact_leads')
+      .select('id, name, email, company, service_interest, created_at', { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .limit(5)
+      .returns<DashboardLead[]>(),
+    supabase.from('contact_leads').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+    supabase.from('portfolio_items').select('id', { count: 'exact', head: true }),
+    supabase.from('content_posts').select('id', { count: 'exact', head: true }),
+  ]);
+
+  return {
+    recentLeads: leads.error ? null : leads.data,
+    totalLeads: leads.error ? null : leads.count,
+    newLeads: newLeads.error ? null : newLeads.count,
+    projects: portfolio.error ? null : portfolio.count,
+    posts: posts.error ? null : posts.count,
+  };
+}
 
 // Lead Services
 export async function submitLead(data: any) {
@@ -69,7 +102,7 @@ export async function getLeads() {
 export async function updateLeadStatus(id: string, status: string) {
   const supabase = await getSupabase();
   if (!supabase) return { error: 'Not configured' };
-  return await supabase.from('contact_leads').update({ status }).eq('id', id);
+  return await supabase.from('contact_leads').update({ status }).eq('id', id).select('id').single();
 }
 
 // Portfolio Services
@@ -136,7 +169,7 @@ export async function uploadImage(file: File, bucket: string) {
 export async function getSiteSettings() {
   const supabase = await getSupabase();
   if (!supabase) return { data: null, error: 'Not configured' };
-  return await supabase.from('site_settings').select('*').single();
+  return await supabase.from('site_settings').select('*').maybeSingle();
 }
 
 export async function updateSiteSettings(settings: any) {

@@ -1,11 +1,11 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/src/components/ui/Button';
 import { Input } from '@/src/components/ui/Input';
 import { BrandMark } from '@/src/components/brand/BrandMark';
-import { authService, isSupabaseConfigured } from '@/src/lib/supabase';
-import { SERVICES, BLOG_POSTS, BRAND_ASSETS } from '@/src/constants';
+import { authService, getPosts, isSupabaseConfigured } from '@/src/lib/supabase';
+import { SERVICES, BRAND_ASSETS } from '@/src/constants';
 import { ResilientImage } from '@/src/components/ui/ResilientImage';
 
 export function AdminLoginPage() {
@@ -15,18 +15,24 @@ export function AdminLoginPage() {
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const configured = isSupabaseConfigured();
+  const accessError = state?.status === 'denied'
+    ? 'O painel exige um perfil de administrador ativo. Verifique o cadastro da conta com o responsável pelo Supabase.'
+    : state?.status === 'unavailable'
+      ? 'Não foi possível verificar a permissão de acesso. Tente novamente em instantes.'
+      : '';
+  const feedback = !configured
+    ? 'A autenticação administrativa está indisponível neste ambiente.'
+    : errorMsg || accessError;
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
+    if (!configured) return;
     setErrorMsg('');
     setIsLoading(true);
 
     try {
-      if (!isSupabaseConfigured()) {
-        setErrorMsg('O acesso administrativo está indisponível. O Supabase precisa ser configurado.');
-        return;
-      }
-      const { error } = await authService.signIn(email, password);
+      const { error } = await authService.signIn(email.trim(), password);
       if (error) {
         setErrorMsg('Não foi possível autenticar. Verifique suas credenciais e a conexão.');
         return;
@@ -59,7 +65,6 @@ export function AdminLoginPage() {
             name="email"
             autoComplete="username"
             type="email"
-            placeholder="admin@lifedevtech.com.br"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -75,18 +80,64 @@ export function AdminLoginPage() {
             required
           />
 
-          {errorMsg && (
+          {feedback && (
             <p role="alert" className="text-xs font-medium text-primary">
-              {errorMsg}
+              {feedback}
             </p>
           )}
 
-          <Button type="submit" size="lg" className="w-full" isLoading={isLoading}>
+          <Button type="submit" size="lg" className="w-full" isLoading={isLoading} disabled={!configured}>
             Acessar Painel
             <ArrowRight className="ml-2 w-4 h-4" />
           </Button>
         </form>
       </div>
+    </div>
+  );
+}
+
+type AdminBlogPost = {
+  id: string;
+  title: string;
+  category: string | null;
+  published_at: string | null;
+  status: string;
+};
+
+function AdminBlogPosts() {
+  const [posts, setPosts] = useState<AdminBlogPost[] | null>();
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      const result = await getPosts().catch(() => null);
+      if (active) setPosts(result?.error ? null : result?.data ?? null);
+    }
+    void load();
+    return () => { active = false; };
+  }, []);
+
+  if (!posts?.length) {
+    return (
+      <div role="status" className="bg-surface border border-surface-border rounded-xl p-8 text-sm text-ink-muted">
+        {posts === undefined ? 'Carregando postagens…' : posts === null ? 'Postagens indisponíveis.' : 'Nenhuma postagem cadastrada.'}
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-surface border border-surface-border rounded-xl divide-y divide-surface-border">
+      {posts.map((post) => (
+        <div key={post.id} className="p-5 flex items-center justify-between gap-4">
+          <div>
+            <p className="font-semibold text-dark text-sm">{post.title}</p>
+            <p className="text-xs text-ink-muted">
+              {[post.category, post.published_at && new Date(post.published_at).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })].filter(Boolean).join(' · ')}
+            </p>
+          </div>
+          <span className="text-xs font-mono text-primary">{post.status}</span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -123,21 +174,7 @@ export function AdminSectionPlaceholder({
         </div>
       )}
 
-      {mode === 'blog' && (
-        <div className="bg-surface border border-surface-border rounded-xl divide-y divide-surface-border">
-          {BLOG_POSTS.map((post) => (
-            <div key={post.id} className="p-5 flex items-center justify-between gap-4">
-              <div>
-                <p className="font-semibold text-dark text-sm">{post.title}</p>
-                <p className="text-xs text-ink-muted">
-                  {post.category} · {post.published_at}
-                </p>
-              </div>
-              <span className="text-xs font-mono text-primary">{post.status}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      {mode === 'blog' && <AdminBlogPosts />}
 
       {mode === 'media' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -154,7 +191,7 @@ export function AdminSectionPlaceholder({
 
       {(!mode || mode === 'generic') && (
         <div className="bg-surface border border-surface-border rounded-xl p-8 text-sm text-ink-muted">
-          Módulo preparado para integração operacional com a instância Supabase configurada no ambiente.
+          Dados indisponíveis para este módulo.
         </div>
       )}
     </div>

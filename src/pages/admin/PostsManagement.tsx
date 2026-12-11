@@ -43,6 +43,7 @@ const initialForm: Post = {
 export function PostsManagement() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [formData, setFormData] = useState<Post>(initialForm);
   const [saving, setSaving] = useState(false);
@@ -53,8 +54,9 @@ export function PostsManagement() {
 
   async function loadPosts() {
     setLoading(true);
-    const { data } = await getPosts();
-    setPosts(data || []);
+    const result = await getPosts().catch(() => null);
+    setLoadFailed(!result || Boolean(result.error));
+    setPosts(result?.error ? [] : result?.data ?? []);
     setLoading(false);
   }
 
@@ -208,6 +210,8 @@ export function PostsManagement() {
           [1, 2, 3].map(i => (
             <div key={i} className="h-24 bg-zinc-100 animate-pulse rounded-xl" />
           ))
+        ) : loadFailed ? (
+          <p role="status" className="p-8 text-center text-sm text-zinc-500">Postagens indisponíveis.</p>
         ) : posts.length === 0 ? (
           <div className="py-20 text-center bg-white rounded-2xl border border-dashed border-zinc-200">
             <FileText className="w-8 h-8 text-zinc-300 mx-auto mb-4" />

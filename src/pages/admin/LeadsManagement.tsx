@@ -22,6 +22,8 @@ import { cn } from '@/src/lib/utils';
 export function LeadsManagement() {
   const [leads, setLeads] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [statusError, setStatusError] = useState('');
   const [search, setSearch] = useState('');
   const [selectedLead, setSelectedLead] = useState<any | null>(null);
 
@@ -31,17 +33,21 @@ export function LeadsManagement() {
 
   async function loadLeads() {
     setLoading(true);
-    const { data } = await getLeads();
-    setLeads(data || []);
+    const result = await getLeads().catch(() => null);
+    setLoadFailed(!result || Boolean(result.error));
+    setLeads(result?.error ? [] : result?.data ?? []);
     setLoading(false);
   }
 
   const handleStatusUpdate = async (id: string, status: string) => {
-    await updateLeadStatus(id, status);
-    setLeads(leads.map(l => l.id === id ? { ...l, status } : l));
-    if (selectedLead?.id === id) {
-      setSelectedLead({ ...selectedLead, status });
+    setStatusError('');
+    const result = await updateLeadStatus(id, status).catch(() => null);
+    if (!result || result.error) {
+      setStatusError('Não foi possível atualizar o status do lead.');
+      return;
     }
+    setLeads(current => current.map(lead => lead.id === id ? { ...lead, status } : lead));
+    setSelectedLead(current => current?.id === id ? { ...current, status } : current);
   };
 
   const filteredLeads = leads.filter(l => 
@@ -67,6 +73,8 @@ export function LeadsManagement() {
         </Button>
       </div>
 
+      {statusError && <p role="alert" className="text-sm text-primary">{statusError}</p>}
+
       <div className="bg-white rounded-2xl shadow-sm border border-zinc-200 overflow-hidden overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[800px]">
           <thead>
@@ -85,10 +93,10 @@ export function LeadsManagement() {
                   <td colSpan={5} className="px-6 py-8 bg-zinc-50/50" />
                 </tr>
               ))
-            ) : filteredLeads.length === 0 ? (
+            ) : loadFailed || filteredLeads.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-6 py-20 text-center text-zinc-500">
-                  {search ? 'Nenhum resultado para sua busca.' : 'Nenhum lead recebido até o momento.'}
+                  {loadFailed ? 'Leads indisponíveis.' : search ? 'Nenhum resultado para sua busca.' : 'Nenhum lead recebido até o momento.'}
                 </td>
               </tr>
             ) : (

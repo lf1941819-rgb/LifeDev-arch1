@@ -1,53 +1,39 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   Users, 
   Briefcase, 
   FileText, 
   TrendingUp,
-  ArrowUpRight,
   Clock,
   Settings,
   ChevronRight
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/components/ui/Card';
 import { cn } from '@/src/lib/utils';
-import { getLeads, getPortfolioItems, getPosts } from '@/src/lib/supabase';
+import { getDashboardData } from '@/src/lib/supabase';
 import { Link } from 'react-router-dom';
 
 export function AdminDashboard() {
-  const [stats, setStats] = useState([
-    { name: 'Total de Leads', value: '0', icon: Users, color: 'text-blue-600' },
-    { name: 'Projetos Ativos', value: '0', icon: Briefcase, color: 'text-primary' },
-    { name: 'Postagens', value: '0', icon: FileText, color: 'text-zinc-600' },
-    { name: 'Leads Novos', value: '0', icon: TrendingUp, color: 'text-emerald-600' },
-  ]);
-  const [recentLeads, setRecentLeads] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<Awaited<ReturnType<typeof getDashboardData>>>();
 
   useEffect(() => {
+    let active = true;
     async function loadData() {
-      const [leadsRes, portfolioRes, postsRes] = await Promise.all([
-        getLeads(),
-        getPortfolioItems(),
-        getPosts()
-      ]);
-
-      const leads = leadsRes.data || [];
-      const projects = portfolioRes.data || [];
-      const posts = postsRes.data || [];
-
-      setStats([
-        { name: 'Total de Leads', value: leads.length.toString(), icon: Users, color: 'text-blue-600' },
-        { name: 'Projetos', value: projects.length.toString(), icon: Briefcase, color: 'text-primary' },
-        { name: 'Postagens', value: posts.length.toString(), icon: FileText, color: 'text-zinc-600' },
-        { name: 'Leads Novos', value: leads.filter(l => l.status === 'new').length.toString(), icon: TrendingUp, color: 'text-emerald-600' },
-      ]);
-
-      setRecentLeads(leads.slice(0, 5));
-      setLoading(false);
+      const result = await getDashboardData().catch(() => null);
+      if (active) setData(result);
     }
-    loadData();
+    void loadData();
+    return () => { active = false; };
   }, []);
+
+  const loading = data === undefined;
+  const recentLeads = data?.recentLeads;
+  const stats = [
+    { name: 'Total de Leads', value: data?.totalLeads, icon: Users, color: 'text-blue-600' },
+    { name: 'Projetos', value: data?.projects, icon: Briefcase, color: 'text-primary' },
+    { name: 'Postagens', value: data?.posts, icon: FileText, color: 'text-zinc-600' },
+    { name: 'Leads Novos', value: data?.newLeads, icon: TrendingUp, color: 'text-emerald-600' },
+  ];
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -64,7 +50,11 @@ export function AdminDashboard() {
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-black text-zinc-950">{loading ? '...' : stat.value}</div>
+              {loading || stat.value != null ? (
+                <div className="text-3xl font-black text-zinc-950">{loading ? '…' : stat.value}</div>
+              ) : (
+                <div className="text-sm text-zinc-500">Indisponível</div>
+              )}
             </CardContent>
           </Card>
         ))}
@@ -83,6 +73,10 @@ export function AdminDashboard() {
             <div className="space-y-4">
               {loading ? (
                 [1, 2, 3].map(i => <div key={i} className="h-16 bg-zinc-50 animate-pulse rounded-xl" />)
+              ) : !recentLeads ? (
+                <div className="py-8 text-center text-zinc-500 text-sm">
+                  Leads recentes indisponíveis.
+                </div>
               ) : recentLeads.length === 0 ? (
                 <div className="py-8 text-center text-zinc-400 text-sm italic">
                   Nenhum lead recebido ainda.
@@ -104,7 +98,7 @@ export function AdminDashboard() {
                         {lead.service_interest}
                       </p>
                       <p className="text-[10px] text-zinc-400 flex items-center gap-1 justify-end">
-                        <Clock className="w-3 h-3" /> {new Date(lead.created_at).toLocaleDateString()}
+                        <Clock className="w-3 h-3" /> {new Date(lead.created_at).toLocaleDateString('pt-BR')}
                       </p>
                     </div>
                   </div>

@@ -52,6 +52,7 @@ const initialForm: PortfolioItem = {
 export function PortfolioManagement() {
   const [items, setItems] = useState<PortfolioItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [formData, setFormData] = useState<PortfolioItem>(initialForm);
   const [saving, setSaving] = useState(false);
@@ -62,8 +63,9 @@ export function PortfolioManagement() {
 
   async function loadItems() {
     setLoading(true);
-    const { data } = await getPortfolioItems();
-    setItems(data || []);
+    const result = await getPortfolioItems().catch(() => null);
+    setLoadFailed(!result || Boolean(result.error));
+    setItems(result?.error ? [] : result?.data ?? []);
     setLoading(false);
   }
 
@@ -232,6 +234,8 @@ export function PortfolioManagement() {
           [1, 2, 3].map(i => (
             <div key={i} className="h-72 bg-zinc-100 animate-pulse rounded-2xl" />
           ))
+        ) : loadFailed ? (
+          <p role="status" className="p-8 text-center text-sm text-zinc-500">Portfólio indisponível.</p>
         ) : items.length === 0 ? (
           <div className="col-span-full py-20 text-center bg-white rounded-2xl border border-dashed border-zinc-200">
             <div className="w-16 h-16 bg-zinc-50 rounded-full flex items-center justify-center mx-auto mb-4">
