@@ -1,5 +1,8 @@
 {
   "framework": "vite",
+  "git": {
+    "deploymentEnabled": { "main": false }
+  },
   "headers": [
     {
       "source": "/admin/:path*",

@@ -17,6 +17,13 @@ export const BRAND_ASSETS = {
   systemDesign: systemDesignImg,
 };
 
+export function resolveCoverImage(cover: {
+  cover_image_url?: string | null;
+  cover_asset_key?: keyof typeof BRAND_ASSETS | null;
+}): string | undefined {
+  return cover.cover_image_url || (cover.cover_asset_key ? BRAND_ASSETS[cover.cover_asset_key] : undefined);
+}
+
 export interface ServiceDetail extends Service {
   code: string;
   deliverables: string[];

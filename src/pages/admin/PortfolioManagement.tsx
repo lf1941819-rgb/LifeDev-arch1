@@ -19,6 +19,7 @@ import { Textarea } from '@/src/components/ui/Textarea';
 import { getPortfolioItems, upsertPortfolioItem, deletePortfolioItem } from '@/src/lib/supabase';
 import { cn } from '@/src/lib/utils';
 import { ImageUpload } from '@/src/components/admin/ImageUpload';
+import { BRAND_ASSETS, resolveCoverImage } from '@/src/constants';
 
 interface PortfolioItem {
   id?: string;
@@ -28,10 +29,12 @@ interface PortfolioItem {
   client_label: string;
   short_description: string;
   full_description: string;
-  cover_image_url: string;
+  cover_image_url: string | null;
+  cover_asset_key?: keyof typeof BRAND_ASSETS | null;
   gallery: any[];
   project_url: string;
-  status: 'draft' | 'published';
+  status: 'draft' | 'published' | 'archived';
+  entry_kind?: 'case' | 'architecture_reference';
   featured: boolean;
 }
 
@@ -161,7 +164,7 @@ export function PortfolioManagement() {
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <label className="text-xs font-bold uppercase text-zinc-500">Cliente/Etiqueta</label>
-                    <Input value={formData.client_label} onChange={(e) => setFormData(prev => ({ ...prev, client_label: e.target.value }))} placeholder="Ex: Life Dev" />
+                    <Input value={formData.client_label ?? ''} onChange={(e) => setFormData(prev => ({ ...prev, client_label: e.target.value }))} placeholder="Ex: Life Dev" disabled={formData.entry_kind === 'architecture_reference'} />
                   </div>
                   <div className="space-y-1">
                     <label className="text-xs font-bold uppercase text-zinc-500">Link do Projeto</label>
@@ -178,8 +181,8 @@ export function PortfolioManagement() {
                 <ImageUpload 
                   label="Imagem de Capa"
                   bucket="portfolio"
-                  value={formData.cover_image_url}
-                  onChange={(url) => setFormData(prev => ({ ...prev, cover_image_url: url }))}
+                  value={resolveCoverImage(formData)}
+                  onChange={(url) => setFormData(prev => ({ ...prev, cover_image_url: url, cover_asset_key: null }))}
                 />
 
                 <div className="pt-4 border-t border-zinc-100 flex flex-col gap-4">
@@ -192,6 +195,7 @@ export function PortfolioManagement() {
                     >
                       <option value="draft">Rascunho</option>
                       <option value="published">Publicado</option>
+                      <option value="archived">Arquivado</option>
                     </select>
                   </div>
                   <div className="flex items-center justify-between">
@@ -251,8 +255,8 @@ export function PortfolioManagement() {
           items.map((item) => (
             <Card key={item.id} className="overflow-hidden border-none shadow-sm group bg-white">
               <div className="aspect-video bg-zinc-100 relative overflow-hidden">
-                {item.cover_image_url ? (
-                  <img src={item.cover_image_url} alt={item.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                {resolveCoverImage(item) ? (
+                  <img src={resolveCoverImage(item)} alt={item.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-zinc-300">
                     <ImageIcon className="w-12 h-12" />
@@ -281,13 +285,15 @@ export function PortfolioManagement() {
                     "text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded",
                     item.status === 'published' ? "text-emerald-600 bg-emerald-50" : "text-zinc-500 bg-zinc-100"
                   )}>
-                    {item.status === 'published' ? 'Publicado' : 'Rascunho'}
+                    {item.status === 'published' ? 'Publicado' : item.status === 'archived' ? 'Arquivado' : 'Rascunho'}
                   </span>
                 </div>
                 <h4 className="font-bold text-zinc-950 truncate">{item.title}</h4>
                 <p className="text-xs text-zinc-500 mt-1 line-clamp-2">{item.short_description}</p>
                 <div className="mt-4 pt-4 border-t border-zinc-50 flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-400">{item.client_label}</span>
+                  <span className="text-[10px] text-zinc-400">
+                    {item.entry_kind === 'architecture_reference' ? 'Referência de arquitetura' : item.client_label}
+                  </span>
                   {item.project_url && (
                     <a href={item.project_url} target="_blank" rel="noreferrer" className="text-primary hover:underline">
                       <ExternalLink className="w-3 h-3" />

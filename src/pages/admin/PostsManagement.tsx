@@ -17,6 +17,7 @@ import { Textarea } from '@/src/components/ui/Textarea';
 import { getPosts, upsertPost, deletePost } from '@/src/lib/supabase';
 import { cn } from '@/src/lib/utils';
 import { ImageUpload } from '@/src/components/admin/ImageUpload';
+import { BRAND_ASSETS, resolveCoverImage } from '@/src/constants';
 
 interface Post {
   id?: string;
@@ -24,10 +25,11 @@ interface Post {
   slug: string;
   summary: string;
   content: string;
-  cover_image_url: string;
+  cover_image_url: string | null;
+  cover_asset_key?: keyof typeof BRAND_ASSETS | null;
   category: string;
-  status: 'draft' | 'published';
-  published_at?: string;
+  status: 'draft' | 'published' | 'archived';
+  published_at?: string | null;
 }
 
 const initialForm: Post = {
@@ -162,8 +164,8 @@ export function PostsManagement() {
                 <ImageUpload 
                   label="Imagem de Capa"
                   bucket="posts"
-                  value={formData.cover_image_url}
-                  onChange={(url) => setFormData(prev => ({ ...prev, cover_image_url: url }))}
+                  value={resolveCoverImage(formData)}
+                  onChange={(url) => setFormData(prev => ({ ...prev, cover_image_url: url, cover_asset_key: null }))}
                 />
 
                 <div className="pt-4 border-t border-zinc-100 flex flex-col gap-4">
@@ -176,6 +178,7 @@ export function PostsManagement() {
                     >
                       <option value="draft">Rascunho</option>
                       <option value="published">Publicado</option>
+                      <option value="archived">Arquivado</option>
                     </select>
                   </div>
                   {formData.published_at && (
@@ -223,8 +226,8 @@ export function PostsManagement() {
             <Card key={post.id} className="border-none shadow-sm bg-white overflow-hidden hover:shadow-md transition-shadow">
               <CardContent className="p-4 flex items-center gap-4">
                 <div className="w-20 h-20 rounded-lg bg-zinc-100 flex-shrink-0 overflow-hidden">
-                  {post.cover_image_url ? (
-                    <img src={post.cover_image_url} alt={post.title} className="w-full h-full object-cover" />
+                  {resolveCoverImage(post) ? (
+                    <img src={resolveCoverImage(post)} alt={post.title} className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-zinc-300">
                       <ImageIcon className="w-6 h-6" />
@@ -240,14 +243,14 @@ export function PostsManagement() {
                       "text-[10px] font-bold uppercase px-1.5 py-0.5 rounded",
                       post.status === 'published' ? "text-emerald-600 bg-emerald-50" : "text-zinc-500 bg-zinc-100"
                     )}>
-                      {post.status === 'published' ? 'Publicado' : 'Rascunho'}
+                      {post.status === 'published' ? 'Publicado' : post.status === 'archived' ? 'Arquivado' : 'Rascunho'}
                     </span>
                   </div>
                   <h4 className="font-bold text-zinc-950 truncate">{post.title}</h4>
                   <div className="flex items-center gap-4 mt-2 text-zinc-400 text-xs">
                     <div className="flex items-center gap-1">
                       <Calendar className="w-3 h-3" />
-                      <span>{post.published_at ? new Date(post.published_at).toLocaleDateString() : 'Não publicado'}</span>
+                      <span>{post.published_at ? new Date(post.published_at).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : 'Não publicado'}</span>
                     </div>
                   </div>
                 </div>

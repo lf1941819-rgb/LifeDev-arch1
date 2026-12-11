@@ -4,12 +4,12 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 let supabaseInstance: Promise<SupabaseClient> | null = null;
 
 export function isSupabaseConfigured() {
-  return Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY);
+  return Boolean(import.meta.env.VITE_SUPABASE_URL?.trim() && import.meta.env.VITE_SUPABASE_ANON_KEY?.trim());
 }
 
 async function getSupabase() {
-  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-  const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
+  const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
 
   if (!supabaseUrl || !supabaseAnonKey) {
     return null;
@@ -44,6 +44,19 @@ export const authService = {
     if (!supabase) return { data: { session: null } };
     return await supabase.auth.getSession();
   },
+  async getUser() {
+    const supabase = await getSupabase();
+    if (!supabase) return { data: { user: null }, error: 'Not configured' };
+    return await supabase.auth.getUser();
+  },
+  async onSignOut(callback: () => void) {
+    const supabase = await getSupabase();
+    if (!supabase) return () => {};
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(event => {
+      if (event === 'SIGNED_OUT') callback();
+    });
+    return () => subscription.unsubscribe();
+  },
   async getProfile(userId: string) {
     const supabase = await getSupabase();
     if (!supabase) return { data: null, error: 'Not configured' };
@@ -71,7 +84,7 @@ export async function getDashboardData() {
       .limit(5)
       .returns<DashboardLead[]>(),
     supabase.from('contact_leads').select('id', { count: 'exact', head: true }).eq('status', 'new'),
-    supabase.from('portfolio_items').select('id', { count: 'exact', head: true }),
+    supabase.from('portfolio_items').select('id', { count: 'exact', head: true }).eq('entry_kind', 'case'),
     supabase.from('content_posts').select('id', { count: 'exact', head: true }),
   ]);
 
@@ -84,13 +97,31 @@ export async function getDashboardData() {
   };
 }
 
-// Lead Services
-export async function submitLead(data: any) {
+type LeadSubmission = {
+  name: string;
+  email: string;
+  whatsapp: string;
+  company?: string;
+  service_interest?: string;
+  message?: string;
+};
+
+// The insert returns no lead data. Only the HTTP confirmation is public.
+export async function submitLead(data: LeadSubmission) {
   const supabase = await getSupabase();
   if (!supabase) {
     return { error: 'Supabase not configured' };
   }
-  return await supabase.from('contact_leads').insert([{ ...data, source: window.location.hostname, status: 'new' }]);
+  const result = await supabase.from('contact_leads').insert({
+    name: data.name.trim(),
+    email: data.email.trim(),
+    whatsapp: data.whatsapp.trim(),
+    company: data.company?.trim() || null,
+    service_interest: data.service_interest?.trim() || null,
+    message: data.message?.trim() || null,
+    source: window.location.hostname,
+  });
+  return { error: result.error ?? (result.status === 201 ? null : 'Lead write was not confirmed') };
 }
 
 export async function getLeads() {
@@ -115,7 +146,7 @@ export async function getPortfolioItems() {
 export async function upsertPortfolioItem(item: any) {
   const supabase = await getSupabase();
   if (!supabase) return { error: 'Not configured' };
-  return await supabase.from('portfolio_items').upsert([item]);
+  return await supabase.from('portfolio_items').upsert([item]).select('id').single();
 }
 
 export async function deletePortfolioItem(id: string) {
@@ -134,7 +165,7 @@ export async function getPosts() {
 export async function upsertPost(post: any) {
   const supabase = await getSupabase();
   if (!supabase) return { error: 'Not configured' };
-  return await supabase.from('content_posts').upsert([post]);
+  return await supabase.from('content_posts').upsert([post]).select('id').single();
 }
 
 export async function deletePost(id: string) {
@@ -176,26 +207,5 @@ export async function updateSiteSettings(settings: any) {
   const supabase = await getSupabase();
   if (!supabase) return { error: 'Not configured' };
   // settings.id is true in the singleton pattern
-  return await supabase.from('site_settings').upsert({ ...settings, id: true });
-}
-
-// Payment Services
-export async function createPaymentRequest(payment: any) {
-  const supabase = await getSupabase();
-  if (!supabase) return { error: 'Not configured' };
-  return await supabase.from('payment_requests').insert([payment]).select().single();
-}
-
-export async function getPaymentRequest(id: string) {
-  const supabase = await getSupabase();
-  if (!supabase) return { error: 'Not configured' };
-  return await supabase.from('payment_requests').select('*').eq('id', id).single();
-}
-
-export async function updatePaymentStatus(id: string, status: string, external_ref?: string) {
-  const supabase = await getSupabase();
-  if (!supabase) return { error: 'Not configured' };
-  const updateData: any = { status, updated_at: new Date().toISOString() };
-  if (external_ref) updateData.external_reference = external_ref;
-  return await supabase.from('payment_requests').update(updateData).eq('id', id);
+  return await supabase.from('site_settings').upsert({ ...settings, id: true }).select('id').single();
 }

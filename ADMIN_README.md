@@ -1,5 +1,7 @@
 # Painel administrativo Life DevTech
 
+O [guia Supabase](supabase/README.md) descreve as migrations, as permissões e o provisionamento do banco.
+
 Abra [o Portal Administrativo](https://www.lifedevtech.com.br/admin/login) pelo rodapé do site. A rota `/admin` encaminha usuários sem sessão ao mesmo formulário.
 
 Use o e-mail e a senha da sua conta no Supabase Auth. O acesso exige que o identificador do usuário em **Authentication → Users** corresponda ao campo `profiles.id`, com `role = 'admin'` e `is_active = true`. Para recuperar o acesso, solicite a redefinição de senha pelo projeto Supabase de produção ao responsável pela conta.

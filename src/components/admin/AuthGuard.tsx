@@ -14,11 +14,23 @@ export function AuthGuard() {
 
   useEffect(() => {
     let active = true;
+    let signedOut = false;
+    let unsubscribe: (() => void) | undefined;
 
     async function checkAuth() {
       try {
+        const stop = await authService.onSignOut(() => {
+          signedOut = true;
+          if (active) setAccess(current => current.status === 'denied' ? current : { status: 'signed-out' });
+        });
+        if (!active) {
+          stop();
+          return;
+        }
+        unsubscribe = stop;
+
         const sessionResult = await authService.getSession();
-        if (!active) return;
+        if (!active || signedOut) return;
 
         const { session } = sessionResult.data;
         if (!session) {
@@ -26,24 +38,39 @@ export function AuthGuard() {
           return;
         }
 
-        const { data: profile, error } = await authService.getProfile(session.user.id);
-        if (!active) return;
+        const { data: { user }, error: authError } = await authService.getUser();
+        if (!active || signedOut) return;
+
+        if (authError || !user || user.id !== session.user.id) {
+          setAccess({ status: 'unavailable' });
+          return;
+        }
+        if (user.is_anonymous) {
+          setAccess({ status: 'denied' });
+          return;
+        }
+
+        const { data: profile, error } = await authService.getProfile(user.id);
+        if (!active || signedOut) return;
 
         if (error) {
           setAccess({ status: 'unavailable' });
         } else if (profile?.role !== 'admin' || profile.is_active !== true) {
+          setAccess({ status: 'denied' });
           await authService.signOut();
-          if (active) setAccess({ status: 'denied' });
         } else {
-          setAccess({ status: 'authorized', email: session.user.email ?? null });
+          setAccess({ status: 'authorized', email: user.email ?? null });
         }
       } catch {
-        if (active) setAccess({ status: 'unavailable' });
+        if (active && !signedOut) setAccess({ status: 'unavailable' });
       }
     }
 
     void checkAuth();
-    return () => { active = false; };
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, []);
 
   if (access.status === 'loading') {
