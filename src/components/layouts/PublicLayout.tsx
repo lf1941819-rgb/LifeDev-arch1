@@ -33,12 +33,15 @@ export function PublicLayout() {
   const { pathname, search } = useLocation();
   const measurementAvailable = isMeasurementPage();
   const [showMeasurementChoice, setShowMeasurementChoice] = useState(() => measurementAvailable && !readMeasurementConsent());
+  const [personalizing, setPersonalizing] = useState(false);
+  const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
 
   useEffect(() => {
     const restoreConsent = () => {
       if (!isMeasurementPage()) return;
       const saved = readMeasurementConsent();
       if (saved) setMeasurementConsent(saved);
+      setAnalyticsEnabled(saved === 'granted');
       setShowMeasurementChoice(!saved);
     };
     restoreConsent();
@@ -53,7 +56,14 @@ export function PublicLayout() {
 
   function chooseMeasurement(choice: MeasurementConsent) {
     setMeasurementConsent(choice);
+    setAnalyticsEnabled(choice === 'granted');
+    setPersonalizing(false);
     setShowMeasurementChoice(false);
+  }
+  function openMeasurementPreferences() {
+    setAnalyticsEnabled(readMeasurementConsent() === 'granted');
+    setPersonalizing(false);
+    setShowMeasurementChoice(true);
   }
   const { scrollYProgress } = useScroll();
 
@@ -389,7 +399,7 @@ export function PublicLayout() {
                 Privacidade
               </Link>
               {measurementAvailable && (
-                <button type="button" className="hover:text-white transition-colors" onClick={() => setShowMeasurementChoice(true)}>
+                <button type="button" className="hover:text-white transition-colors" onClick={openMeasurementPreferences}>
                   Preferências de medição
                 </button>
               )}
@@ -401,14 +411,27 @@ export function PublicLayout() {
         </div>
       </footer>
       {measurementAvailable && showMeasurementChoice && (
-        <section aria-label="Preferências de medição" className="fixed bottom-4 left-4 right-4 z-[60] space-y-3 rounded-xl border border-graphite-border bg-dark p-4 text-white shadow-xl sm:right-auto sm:max-w-lg">
-          <p className="text-sm text-zinc-300">
-            Com sua permissão, usamos o Analytics para medir visitas e associamos a origem da campanha ao lead enviado.
-            Você pode mudar sua escolha no rodapé.
+        <section aria-label="Preferências de cookies" className="fixed bottom-3 left-3 right-3 z-[60] space-y-3 rounded-xl border border-graphite-border bg-dark p-4 text-white shadow-xl sm:bottom-4 sm:left-4 sm:right-auto sm:max-w-lg">
+          <h2 className="font-display text-base font-semibold">Privacidade e cookies</h2>
+          <p className="text-sm leading-relaxed text-zinc-300">
+            A medição de desempenho nos permite aprimorar continuamente nossos sistemas, evoluir nossos produtos digitais e otimizar nossas estratégias.
           </p>
+          <p className="text-xs text-zinc-400">Cookies necessários mantêm o site funcionando. A medição analítica é opcional. Consulte a <Link className="underline hover:text-white" to="/legal/privacidade">Política de Privacidade</Link>.</p>
+          {personalizing && (
+            <div className="space-y-3 rounded-lg border border-graphite-border p-3 text-sm">
+              <div className="flex items-center justify-between gap-3"><span>Necessários <span className="block text-xs text-zinc-400">Funcionamento e registro da sua escolha</span></span><span className="text-xs text-zinc-300">Sempre ativos</span></div>
+              <label className="flex items-center justify-between gap-3 border-t border-graphite-border pt-3">
+                <span>Analíticos <span className="block text-xs text-zinc-400">Google Analytics e origem de campanha no CRM</span></span>
+                <input type="checkbox" className="h-5 w-5 accent-primary" checked={analyticsEnabled} onChange={event => setAnalyticsEnabled(event.target.checked)} aria-label="Ativar cookies analíticos" />
+              </label>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
-            <Button type="button" size="sm" variant="outline-dark" onClick={() => chooseMeasurement('denied')}>Recusar medição</Button>
-            <Button type="button" size="sm" variant="outline-dark" onClick={() => chooseMeasurement('granted')}>Permitir medição</Button>
+            <Button type="button" size="sm" variant="outline-dark" onClick={() => chooseMeasurement('granted')}>Aceitar todos</Button>
+            <Button type="button" size="sm" variant="outline-dark" onClick={() => chooseMeasurement('denied')}>Rejeitar não necessários</Button>
+            {personalizing
+              ? <Button type="button" size="sm" variant="outline-dark" onClick={() => chooseMeasurement(analyticsEnabled ? 'granted' : 'denied')}>Salvar preferências</Button>
+              : <Button type="button" size="sm" variant="outline-dark" onClick={() => setPersonalizing(true)}>Personalizar</Button>}
           </div>
         </section>
       )}

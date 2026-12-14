@@ -352,28 +352,32 @@ export function LegalPage({ type }: { type: 'privacidade' | 'termos' }) {
             Documentação Legal
           </span>
           <h1 className="text-3xl lg:text-5xl font-display font-bold text-dark">
-            {isPrivacy ? 'Política de Privacidade' : 'Termos de Uso'}
+            {isPrivacy ? 'Política de Privacidade e Cookies' : 'Termos de Uso'}
           </h1>
         </div>
 
         <div className="space-y-5 text-sm sm:text-base text-ink-muted leading-relaxed">
           {isPrivacy ? (
             <>
-              <p>
-                A Life DevTech trata os dados enviados por meio dos formulários de diagnóstico e solicitação de orçamento exclusivamente para análise de escopo técnico e contato comercial solicitado pelo titular.
-              </p>
-              <p>
-                As informações coletadas (como nome, e-mail corporativo, telefone, empresa e descrição do projeto) são armazenadas em infraestrutura segura com acesso restrito à equipe responsável pelo atendimento.
-              </p>
-              <p>
-                Se você permitir a medição, usamos o Google Analytics para entender as visitas e interações no site.
-                A origem e os parâmetros da campanha podem ser vinculados ao seu pedido no CRM.
-                Os dados de contato e o conteúdo dos formulários ficam fora dos eventos enviados ao Analytics.
-                Você pode mudar sua escolha a qualquer momento em Preferências de medição, no rodapé.
-              </p>
-              <p>
-                Caso deseje atualizar, consultar ou solicitar a exclusão de seus dados, entre em contato pelo e-mail contato@lifedevtech.com.br.
-              </p>
+              <div className="space-y-2"><h2 className="text-xl font-semibold text-dark">Responsável e contato</h2>
+                <p>A Life DevTech responde pelo tratamento descrito nesta página. Para solicitações de privacidade, escreva para <a className="underline" href="mailto:contato@lifedevtech.com.br">contato@lifedevtech.com.br</a>. A identificação jurídica completa do controlador está em confirmação para publicação.</p>
+              </div>
+              <div className="space-y-2"><h2 className="text-xl font-semibold text-dark">Dados, finalidades e bases legais</h2>
+                <p>Nos formulários de diagnóstico, orçamento e contato, recebemos nome, e-mail, telefone, empresa, assunto e informações sobre o projeto fornecidas pelo visitante. Usamos esses dados para responder à solicitação, avaliar requisitos e preparar proposta, como procedimento preliminar relacionado à contratação solicitado pelo titular (art. 7º, V, da LGPD). Registros exigidos para cumprimento de obrigação legal ou regulatória são tratados nos limites dessa obrigação (art. 7º, II).</p>
+                <p>Com consentimento específico para analíticos (art. 7º, I), medimos páginas e interações pelo Google Analytics e armazenamos a origem da campanha e parâmetros de atribuição para associá-los ao lead no CRM quando o formulário for enviado. Nome, e-mail, telefone e conteúdo dos formulários não são enviados nos eventos ao Google Analytics nem ao dataLayer.</p>
+              </div>
+              <div className="space-y-2"><h2 className="text-xl font-semibold text-dark">Cookies e Medição</h2>
+                <p>O site registra a escolha de medição no armazenamento local do navegador (Life DevTech, chave ld.measurement.consent.v1), até que você a altere ou limpe os dados do navegador. Esse registro é necessário para respeitar sua preferência. Não identificamos no código atual outro cookie próprio indispensável para a navegação pública. Serviços de autenticação e pagamento podem usar armazenamento próprio nas respectivas operações.</p>
+                <p>Somente após sua autorização, o Google Tag Manager carrega o Google Analytics 4. Os cookies analíticos _ga (distinguir visitantes) e _ga_9ERBJTBCT3 (manter estado da sessão) são definidos pelo Google Analytics no domínio do site. O prazo padrão informado pelo Google é de até dois anos para cada um, sujeito à configuração da propriedade e aos limites do navegador. A duração efetivamente configurada na propriedade precisa de confirmação. A atribuição de campanha e o identificador de sessão são mantidos no armazenamento local e de sessão do navegador, respectivamente, e removidos na revogação pelo site.</p>
+                <p>Analíticos ficam desativados por padrão. Você pode aceitar, rejeitar, personalizar e revogar a qualquer momento pelo botão “Preferências de medição” no rodapé, gratuitamente. Ao revogar, o site bloqueia novas medições, remove seus registros de atribuição e tenta apagar os cookies analíticos deste domínio. Para solicitar avaliação sobre dados já recebidos, use o contato acima.</p>
+              </div>
+              <div className="space-y-2"><h2 className="text-xl font-semibold text-dark">Fornecedores e transferências</h2>
+                <p>O atendimento de leads utiliza a infraestrutura do projeto, incluindo Supabase para persistência, Vercel para hospedagem e Google para medição consentida. Esses fornecedores podem tratar dados fora do Brasil. A identificação dos países, dos destinatários efetivos e do mecanismo aplicável às transferências internacionais, conforme a LGPD e a Resolução CD/ANPD nº 19/2024, está em confirmação. Não declaramos adoção de cláusulas contratuais específicas sem verificação.</p>
+              </div>
+              <div className="space-y-2"><h2 className="text-xl font-semibold text-dark">Retenção, segurança e direitos</h2>
+                <p>Conservamos dados de contato enquanto necessários para atender a solicitação e eventual relacionamento contratual ou obrigação legal aplicável. Após o término da finalidade, avaliamos eliminação ou anonimização, ressalvadas hipóteses legais de conservação. Os prazos específicos de retenção e descarte do CRM ainda precisam de confirmação. O acesso aos dados de atendimento é restrito às pessoas autorizadas e usamos controles técnicos da infraestrutura para protegê-los.</p>
+                <p>Você pode solicitar confirmação de tratamento, acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários, portabilidade quando aplicável, informação sobre compartilhamento e possibilidade de não consentir, além de revogar o consentimento e pedir eliminação dos dados tratados com essa base, observadas as exceções legais. Envie a solicitação para <a className="underline" href="mailto:contato@lifedevtech.com.br">contato@lifedevtech.com.br</a>, indicando o direito desejado. Poderemos confirmar sua identidade antes de responder. A revogação da medição também está disponível no rodapé.</p>
+              </div>
             </>
           ) : (
             <>
