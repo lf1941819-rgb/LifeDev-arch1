@@ -9,6 +9,7 @@ import { cn } from '@/src/lib/utils';
 import { WHATSAPP_CONFIG, EMAIL_CONFIG } from '@/src/constants';
 
 import { useSiteSettings, type SiteSettings } from '@/src/hooks/useSiteSettings';
+import { isMeasurementPage, measure, observePublicPage, measurementConsentKey, readMeasurementConsent, setMeasurementConsent, type MeasurementConsent } from '@/src/lib/measurement';
 
 const socialLinks = [
   { name: 'Instagram', href: 'https://www.instagram.com/leandro.estrategia/', Icon: Instagram },
@@ -29,7 +30,31 @@ export function PublicLayout() {
   const { settings } = useSiteSettings();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const measurementAvailable = isMeasurementPage();
+  const [showMeasurementChoice, setShowMeasurementChoice] = useState(() => measurementAvailable && !readMeasurementConsent());
+
+  useEffect(() => {
+    const restoreConsent = () => {
+      if (!isMeasurementPage()) return;
+      const saved = readMeasurementConsent();
+      if (saved) setMeasurementConsent(saved);
+      setShowMeasurementChoice(!saved);
+    };
+    restoreConsent();
+    const syncConsent = (event: StorageEvent) => {
+      if (event.key === measurementConsentKey) restoreConsent();
+    };
+    window.addEventListener('storage', syncConsent);
+    return () => window.removeEventListener('storage', syncConsent);
+  }, []);
+
+  useEffect(() => { observePublicPage(); }, [pathname, search]);
+
+  function chooseMeasurement(choice: MeasurementConsent) {
+    setMeasurementConsent(choice);
+    setShowMeasurementChoice(false);
+  }
   const { scrollYProgress } = useScroll();
 
   useEffect(() => {
@@ -115,7 +140,7 @@ export function PublicLayout() {
           {/* Zone 3: 1 Primary Action + Mobile Drawer Toggle */}
           <div className="flex items-center gap-3 shrink-0">
             <Button asChild size="md" variant="primary" className="hidden md:inline-flex">
-              <Link to="/orcamento">
+              <Link to="/orcamento" onClick={() => measure('click_cta', { cta: 'orcamento' })}>
                 Iniciar Projeto
                 <ArrowUpRight className="ml-1.5 w-4 h-4" />
 
@@ -164,7 +189,7 @@ export function PublicLayout() {
                 ))}
                 <div className="pt-4 mt-4 border-t border-graphite-border flex flex-col gap-3">
                   <Button asChild className="w-full" size="lg">
-                    <Link to="/orcamento">
+                    <Link to="/orcamento" onClick={() => measure('click_cta', { cta: 'orcamento' })}>
                       Iniciar Projeto
 
                     </Link>
@@ -198,6 +223,7 @@ export function PublicLayout() {
         target="_blank"
         rel="noreferrer"
         aria-label="Falar com a Life DevTech no WhatsApp"
+        onClick={() => measure('click_cta', { cta: 'whatsapp' })}
         className="fixed bottom-5 right-5 z-40 h-12 w-12 sm:h-13 sm:w-13 rounded-xl bg-dark text-white border border-graphite-border shadow-[var(--shadow-elevated)] flex items-center justify-center hover:bg-primary hover:border-primary transition-colors duration-150"
       >
         <MessageCircle className="w-5 h-5" />
@@ -327,7 +353,7 @@ export function PublicLayout() {
               </p>
               <div className="flex flex-col gap-2.5">
                 <Button asChild variant="primary" size="md" className="w-full">
-                  <Link to="/orcamento">
+                  <Link to="/orcamento" onClick={() => measure('click_cta', { cta: 'orcamento' })}>
                     Solicitar Diagnóstico
 
                   </Link>
@@ -362,6 +388,11 @@ export function PublicLayout() {
               <Link to="/legal/privacidade" className="hover:text-white transition-colors">
                 Privacidade
               </Link>
+              {measurementAvailable && (
+                <button type="button" className="hover:text-white transition-colors" onClick={() => setShowMeasurementChoice(true)}>
+                  Preferências de medição
+                </button>
+              )}
               <Link to="/legal/termos" className="hover:text-white transition-colors">
                 Termos de Uso
               </Link>
@@ -369,6 +400,18 @@ export function PublicLayout() {
           </div>
         </div>
       </footer>
+      {measurementAvailable && showMeasurementChoice && (
+        <section aria-label="Preferências de medição" className="fixed bottom-4 left-4 right-4 z-[60] space-y-3 rounded-xl border border-graphite-border bg-dark p-4 text-white shadow-xl sm:right-auto sm:max-w-lg">
+          <p className="text-sm text-zinc-300">
+            Com sua permissão, usamos o Analytics para medir visitas e associamos a origem da campanha ao lead enviado.
+            Você pode mudar sua escolha no rodapé.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" size="sm" variant="outline-dark" onClick={() => chooseMeasurement('denied')}>Recusar medição</Button>
+            <Button type="button" size="sm" variant="outline-dark" onClick={() => chooseMeasurement('granted')}>Permitir medição</Button>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

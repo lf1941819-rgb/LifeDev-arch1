@@ -366,6 +366,12 @@ export function LegalPage({ type }: { type: 'privacidade' | 'termos' }) {
                 As informações coletadas (como nome, e-mail corporativo, telefone, empresa e descrição do projeto) são armazenadas em infraestrutura segura com acesso restrito à equipe responsável pelo atendimento.
               </p>
               <p>
+                Se você permitir a medição, usamos o Google Analytics para entender as visitas e interações no site.
+                A origem e os parâmetros da campanha podem ser vinculados ao seu pedido no CRM.
+                Os dados de contato e o conteúdo dos formulários ficam fora dos eventos enviados ao Analytics.
+                Você pode mudar sua escolha a qualquer momento em Preferências de medição, no rodapé.
+              </p>
+              <p>
                 Caso deseje atualizar, consultar ou solicitar a exclusão de seus dados, entre em contato pelo e-mail contato@lifedevtech.com.br.
               </p>
             </>

@@ -22,7 +22,7 @@ export function LeadCaptureSection() {
     resolver: zodResolver(diagnosisSchema),
   });
 
-  const { state, errorMessage, submit: onSubmit, startAgain } = useLeadSubmission<LeadFormValues>('diagnostico', reset);
+  const { state, errorMessage, submit: onSubmit, startForm, startAgain } = useLeadSubmission<LeadFormValues>('diagnostico', reset);
 
   return (
     <section
@@ -105,7 +105,7 @@ export function LeadCaptureSection() {
                   </Button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+                <form onSubmit={handleSubmit(onSubmit)} onChange={startForm} className="space-y-5" noValidate>
                   <div className="border-b border-surface-border pb-4 flex items-center justify-between gap-4">
                     <div>
                       <h3 className="text-xl font-display font-bold text-dark">

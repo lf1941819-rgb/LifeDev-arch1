@@ -35,7 +35,7 @@ export function BudgetPage() {
     },
   });
 
-  const { state, errorMessage, submit: onSubmit, startAgain } = useLeadSubmission<BudgetFormValues>('orcamento', reset);
+  const { state, errorMessage, submit: onSubmit, startForm, startAgain } = useLeadSubmission<BudgetFormValues>('orcamento', reset);
 
 
   return (
@@ -136,7 +136,7 @@ export function BudgetPage() {
                   </Button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+                <form onSubmit={handleSubmit(onSubmit)} onChange={startForm} className="space-y-6" noValidate>
                   <div className="border-b border-surface-border pb-5">
                     <h2 className="text-2xl font-display font-bold text-dark">
                       Briefing de Projeto

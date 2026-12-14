@@ -1,3 +1,4 @@
+import type { LeadAttribution } from './leadAttribution';
 /// <reference types="vite/client" />
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -129,13 +130,14 @@ export type CrmLead = DashboardLead & {
   message: string | null;
   status: 'new' | 'contacted' | 'closed' | 'archived';
   source: string | null;
+  attribution: LeadAttribution | null;
 };
 
 export async function getLeads() {
   const supabase = await getSupabase();
   if (!supabase) return { data: [], error: 'Not configured' };
   return await supabase.from('contact_leads')
-    .select('id, name, email, company, whatsapp, service_interest, message, source, status, created_at')
+    .select('id, name, email, company, whatsapp, service_interest, message, source, status, created_at, attribution')
     .order('created_at', { ascending: false }).order('id').returns<CrmLead[]>();
 }
 

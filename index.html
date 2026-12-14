@@ -2,35 +2,6 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <!-- Google Tag Manager -->
-    <script>
-      (function (w, d, s, l, i) {
-        if (w.location.origin !== 'https://www.lifedevtech.com.br' || d.getElementById('lifedevtech-gtm')) return;
-        try {
-          if (/^\/(?:admin|auth|login)(?:\/|$)/i.test(decodeURIComponent(w.location.pathname))) return;
-        } catch {
-          return;
-        }
-        var authParameter = /^(?:access_token|refresh_token|id_token|token_hash|token|code|password)$/i;
-        if ([w.location.search, w.location.hash.slice(1)].some(function (parameters) {
-          return Array.from(new URLSearchParams(parameters).keys()).some(function (key) {
-            return authParameter.test(key);
-          });
-        })) return;
-
-        w[l] = w[l] || [];
-        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-        var f = d.getElementsByTagName(s)[0],
-            j = d.createElement(s),
-            dl = l !== 'dataLayer' ? '&l=' + l : '';
-        j.id = 'lifedevtech-gtm';
-        j.async = true;
-        j.referrerPolicy = 'no-referrer';
-        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
-        f.parentNode.insertBefore(j, f);
-      })(window, document, 'script', 'dataLayer', 'GTM-TGNS39L6');
-    </script>
-    <!-- End Google Tag Manager -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16" />
@@ -51,12 +22,6 @@
     <meta property="og:type" content="website" />
   </head>
   <body>
-    <!-- Google Tag Manager (noscript) -->
-    <noscript>
-      <iframe src="/api/gtm-noscript" title="Google Tag Manager" height="0" width="0"
-        referrerpolicy="same-origin" style="display:none;visibility:hidden"></iframe>
-    </noscript>
-    <!-- End Google Tag Manager (noscript) -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,3 +1,4 @@
+import { measure } from '@/src/lib/measurement';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { Button } from '@/src/components/ui/Button';
@@ -84,7 +85,7 @@ export function ServicesPage() {
                     </Link>
                   </Button>
                   <Button asChild variant="primary" size="md">
-                    <Link to="/orcamento">
+                    <Link to="/orcamento" onClick={() => measure('click_cta', { cta: 'orcamento' })}>
                       Iniciar Escopo
                       <ArrowUpRight className="ml-1.5 w-4 h-4" />
 
@@ -131,7 +132,7 @@ export function ServiceDetailPage() {
               <p className="text-base text-zinc-400 leading-relaxed">{service.content}</p>
               <div className="pt-2 flex flex-wrap gap-4">
                 <Button asChild size="lg" variant="primary">
-                  <Link to="/orcamento">
+                  <Link to="/orcamento" onClick={() => measure('click_cta', { cta: 'orcamento' })}>
                     Solicitar Diagnóstico
                     <ArrowUpRight className="ml-2 w-4 h-4" />
 
@@ -201,7 +202,7 @@ export function SolutionsPage() {
             </p>
             <div className="pt-2">
               <Button asChild size="lg" variant="primary">
-                <Link to="/orcamento">
+                <Link to="/orcamento" onClick={() => measure('click_cta', { cta: 'orcamento' })}>
                   Solicitar Diagnóstico Arquitetural
                   <ArrowUpRight className="ml-2 w-4 h-4" />
 
@@ -302,7 +303,7 @@ export function ProcessPlansPage() {
                 </ul>
               </div>
               <Button asChild variant="primary" size="md" className="w-full">
-                <Link to="/orcamento">
+                <Link to="/orcamento" onClick={() => measure('click_cta', { cta: 'orcamento' })}>
                   Solicitar Proposta
 
                 </Link>

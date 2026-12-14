@@ -1,3 +1,4 @@
+import { campaignFields, type AttributionTouch } from '@/src/lib/leadAttribution';
 import { cn, matchesSearch } from '@/src/lib/utils';
 import React, { useState, useEffect } from 'react';
 import { 
@@ -18,6 +19,27 @@ import { Card, CardContent } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
 import { Input } from '@/src/components/ui/Input';
 import { getLeads, updateLeadStatus, type CrmLead } from '@/src/lib/supabase';
+
+function AcquisitionTouch({ title, touch }: { title: string; touch: AttributionTouch }) {
+  return (
+    <div className="min-w-0 space-y-1">
+      <h5 className="text-sm font-medium text-zinc-950">{title}</h5>
+      <p className="break-all text-xs text-zinc-600">
+        {touch.page} · {new Date(touch.at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}
+      </p>
+      {campaignFields.some(field => touch.campaign[field]) ? (
+        <dl className="space-y-1 text-xs">
+          {campaignFields.map(field => touch.campaign[field] && (
+            <div key={field} className="flex flex-wrap gap-x-2">
+              <dt className="font-medium text-zinc-600">{field}</dt>
+              <dd className="min-w-0 break-all text-zinc-950">{touch.campaign[field]}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : <p className="text-xs text-zinc-600">Acesso direto</p>}
+    </div>
+  );
+}
 
 export function LeadsManagement() {
   const [leads, setLeads] = useState<CrmLead[]>([]);
@@ -50,7 +72,9 @@ export function LeadsManagement() {
     setSelectedLead(current => current?.id === id ? { ...current, status } : current);
   };
 
-  const filteredLeads = leads.filter(lead => matchesSearch(search, lead.name, lead.email, lead.company));
+  const filteredLeads = leads.filter(lead => matchesSearch(search, lead.name, lead.email, lead.company,
+    lead.attribution?.first_touch.campaign.utm_source, lead.attribution?.first_touch.campaign.utm_campaign,
+    lead.attribution?.last_touch?.campaign.utm_source, lead.attribution?.last_touch?.campaign.utm_campaign));
 
   return (
     <div className="space-y-6">
@@ -59,7 +83,7 @@ export function LeadsManagement() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
           <Input 
             className="pl-10 rounded-full" 
-            placeholder="Buscar por nome, e-mail ou empresa..." aria-label="Buscar leads"
+            placeholder="Buscar por nome, e-mail, empresa ou campanha..." aria-label="Buscar leads"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -113,6 +137,11 @@ export function LeadsManagement() {
                     <span className="text-[10px] font-bold text-primary bg-primary/5 px-2 py-1 rounded">
                       {lead.service_interest || lead.source || '—'}
                     </span>
+                    {lead.attribution?.last_touch && (
+                      <div className="mt-1 max-w-44 truncate text-xs text-zinc-600">
+                        {[lead.attribution.last_touch.campaign.utm_source, lead.attribution.last_touch.campaign.utm_campaign].filter(Boolean).join(' · ') || 'Campanha identificada'}
+                      </div>
+                    )}
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-1 text-[10px] text-zinc-500">
@@ -190,6 +219,23 @@ export function LeadsManagement() {
                   </div>
                 </div>
               </div>
+
+              <section aria-label="Atribuição da campanha" className="space-y-3 rounded-xl bg-zinc-50 p-4">
+                <h4 className="text-sm font-semibold text-zinc-950">Atribuição da campanha</h4>
+                {selectedLead.attribution ? (
+                  <>
+                    <p className="break-all text-xs text-zinc-600">
+                      Entrada {selectedLead.attribution.first_page} · Conversão {selectedLead.attribution.conversion_page}
+                    </p>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <AcquisitionTouch title="Primeira origem" touch={selectedLead.attribution.first_touch} />
+                      {selectedLead.attribution.last_touch
+                        ? <AcquisitionTouch title="Última origem identificável" touch={selectedLead.attribution.last_touch} />
+                        : <p className="text-xs text-zinc-600">Sem origem de campanha identificada.</p>}
+                    </div>
+                  </>
+                ) : <p className="text-xs text-zinc-600">Sem atribuição registrada.</p>}
+              </section>
 
               <div className="bg-zinc-50 p-4 rounded-xl space-y-2">
                 <label className="text-[10px] font-bold uppercase text-zinc-400">Mensagem</label>

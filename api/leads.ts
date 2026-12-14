@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { leadRequestSchema } from '../src/lib/leadSubmission.js';
+import { leadAttributionSchema } from '../src/lib/leadAttribution.js';
 
 const maxBodyBytes = 28_000;
 
@@ -84,6 +85,7 @@ export default async function submitLead(request: IncomingMessage & { body?: unk
     source: data.form,
   };
   const id = leadIdFor(data.submissionId, lead);
+  const attribution = leadAttributionSchema.safeParse((input as { attribution?: unknown }).attribution);
   const url = process.env.VITE_SUPABASE_URL?.trim();
   const key = process.env.VITE_SUPABASE_ANON_KEY?.trim();
   if (!url || !key) return reply(503, 'configuracao');
@@ -92,7 +94,7 @@ export default async function submitLead(request: IncomingMessage & { body?: unk
     const upstream = await fetch(new URL('/rest/v1/contact_leads', url), {
       method: 'POST',
       headers: { apikey: key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ id, ...lead }),
+      body: JSON.stringify({ id, ...lead, attribution: attribution.success ? attribution.data : undefined }),
       signal: AbortSignal.timeout(10_000),
     });
     if (upstream.status === 201) return reply(201, 'persistido', id);
