@@ -1,25 +1,17 @@
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/src/components/ui/Button';
 import { Input } from '@/src/components/ui/Input';
-import { submitLead } from '@/src/data/public';
+import { useLeadSubmission } from '@/src/data/public';
+import { diagnosisSchema } from '@/src/lib/leadSubmission';
 import { CheckCircle2, AlertCircle, ArrowUpRight, Mail, MessageCircle } from 'lucide-react';
 import { usePublicSite } from '@/src/components/layouts/PublicLayout';
 
-const leadSchema = z.object({
-  full_name: z.string().min(3, 'Nome muito curto'),
-  email: z.string().email('E-mail inválido'),
-  phone: z.string().min(10, 'Telefone ou WhatsApp inválido'),
-  message: z.string().optional(),
-});
-
-type LeadFormValues = z.infer<typeof leadSchema>;
+type LeadFormValues = z.input<typeof diagnosisSchema>;
 
 export function LeadCaptureSection() {
   const { contactEmail, whatsappUrl } = usePublicSite();
-  const [state, setState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
   const {
     register,
@@ -27,19 +19,10 @@ export function LeadCaptureSection() {
     reset,
     formState: { errors },
   } = useForm<LeadFormValues>({
-    resolver: zodResolver(leadSchema),
+    resolver: zodResolver(diagnosisSchema),
   });
 
-  const onSubmit = async (data: LeadFormValues) => {
-    setState('loading');
-    try {
-      await submitLead(data);
-      setState('success');
-      reset();
-    } catch {
-      setState('error');
-    }
-  };
+  const { state, errorMessage, submit: onSubmit, startAgain } = useLeadSubmission<LeadFormValues>('diagnostico', reset);
 
   return (
     <section
@@ -117,7 +100,7 @@ export function LeadCaptureSection() {
                       Recebemos suas informações com segurança. Nossa equipe de engenharia analisará o contexto e retornará em breve.
                     </p>
                   </div>
-                  <Button onClick={() => setState('idle')} variant="outline" size="md">
+                  <Button onClick={startAgain} variant="outline" size="md">
                     Enviar nova solicitação
                   </Button>
                 </div>
@@ -181,7 +164,7 @@ export function LeadCaptureSection() {
                       className="p-4 bg-primary-soft border border-primary-border rounded-lg flex items-center gap-3 text-dark text-sm"
                     >
                       <AlertCircle className="w-5 h-5 text-primary shrink-0" />
-                      <p>Não foi possível registrar o envio agora. Tente novamente ou chame no WhatsApp.</p>
+                      <p>{errorMessage} Você também pode chamar no WhatsApp.</p>
                     </div>
                   )}
 

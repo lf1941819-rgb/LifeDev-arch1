@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/src/components/ui/Button';
 import { Input } from '@/src/components/ui/Input';
-import { submitLead } from '@/src/data/public';
+import { useLeadSubmission } from '@/src/data/public';
+import { budgetSchema } from '@/src/lib/leadSubmission';
 import {
   CheckCircle2,
   AlertCircle,
@@ -17,21 +17,10 @@ import {
 } from 'lucide-react';
 import { usePublicSite } from '@/src/components/layouts/PublicLayout';
 
-const budgetSchema = z.object({
-  full_name: z.string().min(3, 'Nome Completo é obrigatório'),
-  email: z.string().email('E-mail corporativo inválido'),
-  phone: z.string().min(10, 'WhatsApp válido necessário'),
-  company: z.string().min(2, 'Nome da Empresa é necessário'),
-  project_type: z.string().min(1, 'Selecione o tipo de projeto'),
-  budget_range: z.string().min(1, 'Selecione uma faixa de investimento'),
-  message: z.string().min(10, 'Conte-nos um pouco mais sobre o projeto'),
-});
-
-type BudgetFormValues = z.infer<typeof budgetSchema>;
+type BudgetFormValues = z.input<typeof budgetSchema>;
 
 export function BudgetPage() {
   const { contactEmail, whatsappUrl } = usePublicSite();
-  const [state, setState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
   const {
     register,
@@ -46,16 +35,7 @@ export function BudgetPage() {
     },
   });
 
-  const onSubmit = async (data: BudgetFormValues) => {
-    setState('loading');
-    try {
-      await submitLead(data);
-      setState('success');
-      reset();
-    } catch {
-      setState('error');
-    }
-  };
+  const { state, errorMessage, submit: onSubmit, startAgain } = useLeadSubmission<BudgetFormValues>('orcamento', reset);
 
 
   return (
@@ -151,7 +131,7 @@ export function BudgetPage() {
                       Um especialista da Life DevTech analisará os requisitos enviados e retornará com os próximos passos para o diagnóstico técnico.
                     </p>
                   </div>
-                  <Button onClick={() => setState('idle')} variant="outline" size="md">
+                  <Button onClick={startAgain} variant="outline" size="md">
                     Enviar nova solicitação
                   </Button>
                 </div>
@@ -284,7 +264,7 @@ export function BudgetPage() {
                       className="p-4 bg-primary-soft border border-primary-border rounded-lg flex items-center gap-3 text-dark text-sm"
                     >
                       <AlertCircle className="w-5 h-5 text-primary shrink-0" />
-                      <p>Falha ao registrar sua solicitação. Tente novamente ou utilize o WhatsApp.</p>
+                      <p>{errorMessage} Você também pode utilizar o WhatsApp.</p>
                     </div>
                   )}
 
