@@ -88,16 +88,20 @@ function sameCampaign(a: Campaign, b: Campaign) {
 
 function syncVisitor() {
   if (consent !== 'granted' || !firstSeen) return;
-  if (!visitor) {
-    try {
-      const stored = visitorAttributionSchema.safeParse(JSON.parse(readLocal(visitorKey) ?? 'null'));
-      if (stored.success) visitor = stored.data;
-    } catch {
-      // Ignore obsolete or malformed storage.
-    }
-    visitor ??= { first_page: firstSeen.page, first_touch: firstSeen, last_touch: null };
+  let saved: VisitorAttribution | undefined;
+  try {
+    const result = visitorAttributionSchema.safeParse(JSON.parse(readLocal(visitorKey) ?? 'null'));
+    if (result.success) saved = result.data;
+  } catch {
+    // Ignore obsolete or malformed storage.
   }
-  if (latestSeen && (!visitor.last_touch || latestSeen.at >= visitor.last_touch.at)) visitor.last_touch = latestSeen;
+
+  const first = saved ?? visitor ?? { first_page: firstSeen.page, first_touch: firstSeen, last_touch: null };
+  let last = first.last_touch;
+  for (const candidate of [visitor?.last_touch, latestSeen]) {
+    if (candidate && (!last || candidate.at > last.at)) last = candidate;
+  }
+  visitor = { ...first, last_touch: last };
   retainLocal(visitorKey, JSON.stringify(visitor));
 }
 
@@ -180,7 +184,8 @@ const knownSources = new Set(['google', 'bing', 'instagram', 'facebook', 'linked
 const knownMedia = new Set(['organic', 'cpc', 'ppc', 'email', 'social', 'referral', 'paid_social', 'display']);
 
 export function measure(event: SiteEvent, options: { form?: Form; cta?: Cta } = {}) {
-  if (consent !== 'granted' || !isMeasurementPage()) return;
+  if (consent !== 'granted' || !isMeasurementPage()) return false;
+  syncVisitor();
   const campaign = visitor?.last_touch?.campaign;
   const source = campaign?.utm_source?.toLowerCase();
   const medium = campaign?.utm_medium?.toLowerCase();
@@ -194,6 +199,7 @@ export function measure(event: SiteEvent, options: { form?: Form; cta?: Cta } = 
     campaign_source: source && knownSources.has(source) ? source : undefined,
     campaign_medium: medium && knownMedia.has(medium) ? medium : undefined,
   });
+  return true;
 }
 
 export function observePublicPage() {
@@ -220,7 +226,9 @@ export function observePublicPage() {
 }
 
 export function attributionForLead(): LeadAttribution | undefined {
-  if (consent !== 'granted' || !visitor || !isMeasurementPage()) return;
+  if (consent !== 'granted' || !isMeasurementPage()) return;
+  syncVisitor();
+  if (!visitor) return;
   try {
     sessionId ??= window.sessionStorage.getItem(sessionKey) || crypto.randomUUID();
     window.sessionStorage.setItem(sessionKey, sessionId);

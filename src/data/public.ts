@@ -10,8 +10,7 @@ export function useLeadSubmission<T>(form: 'diagnostico' | 'orcamento' | 'contat
 
   function startForm() {
     if (started.current) return;
-    started.current = true;
-    measure('form_start', { form });
+    started.current = measure('form_start', { form });
   }
 
   async function submit(data: T) {
