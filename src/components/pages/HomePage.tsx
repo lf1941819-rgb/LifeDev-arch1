@@ -1,3 +1,4 @@
+import { formatArticleDate } from '@/src/lib/utils';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Plus, Minus, MessageCircle } from 'lucide-react';
@@ -156,7 +157,7 @@ export function HomePage() {
                     <div className="flex items-center gap-2 text-xs font-mono text-ink-subtle tabular-metrics">
                       <span className="text-primary font-semibold">{post.category}</span>
                       <span aria-hidden="true">·</span>
-                      <span>{post.published_at}</span>
+                      <span>{formatArticleDate(post.published_at)}</span>
                     </div>
                     <h3 className="text-lg font-display font-bold text-dark group-hover:text-primary transition-colors leading-snug">
                       {post.title}

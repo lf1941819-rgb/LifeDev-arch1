@@ -1,3 +1,4 @@
+import { siteCopy } from '@/src/data/siteCopy';
 import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -14,11 +15,11 @@ const settingsSchema = z.object({
   main_whatsapp: z.string(),
   main_email: z.string().email(),
   instagram_url: z.string().optional(),
-  hero_headline: z.string(),
-  hero_subheadline: z.string(),
-  cta_primary_text: z.string(),
-  cta_secondary_text: z.string(),
-  about_text_short: z.string().optional(),
+  hero_headline: z.string().trim().min(1).max(180),
+  hero_subheadline: z.string().trim().min(1).max(400),
+  cta_primary_text: z.string().trim().min(1).max(56),
+  cta_secondary_text: z.string().trim().min(1).max(56),
+  about_text_short: z.string().trim().min(1).max(400),
 });
 
 type SettingsFormData = z.infer<typeof settingsSchema>;
@@ -30,8 +31,9 @@ export function SiteSettings() {
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null);
 
-  const { register, handleSubmit, reset } = useForm<SettingsFormData>({
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<SettingsFormData>({
     resolver: zodResolver(settingsSchema),
+    defaultValues: siteCopy,
   });
 
   useEffect(() => {
@@ -39,7 +41,14 @@ export function SiteSettings() {
       const result = await getSiteSettings().catch(() => null);
       setLoadFailed(!result || Boolean(result.error));
       if (result?.data) {
-        reset(result.data);
+        reset({
+          ...result.data,
+          hero_headline: result.data.hero_headline?.trim() || siteCopy.hero_headline,
+          hero_subheadline: result.data.hero_subheadline?.trim() || siteCopy.hero_subheadline,
+          cta_primary_text: result.data.cta_primary_text?.trim() || siteCopy.cta_primary_text,
+          cta_secondary_text: result.data.cta_secondary_text?.trim() || siteCopy.cta_secondary_text,
+          about_text_short: result.data.about_text_short?.trim() || siteCopy.about_text_short,
+        });
         setHasSettings(true);
       }
       setLoading(false);
@@ -50,8 +59,8 @@ export function SiteSettings() {
   const onSubmit = async (data: SettingsFormData) => {
     setSaving(true);
     setStatus(null);
-    const { error } = await updateSiteSettings(data);
-    if (error) {
+    const result = await updateSiteSettings(data).catch(() => null);
+    if (!result || result.error) {
       setStatus({ type: 'error', message: 'Erro ao salvar configurações.' });
     } else {
       setHasSettings(true);
@@ -123,20 +132,20 @@ export function SiteSettings() {
           <CardContent className="space-y-4">
             <div className="space-y-1">
               <label className="text-xs font-bold uppercase text-zinc-500">Headline (Título Principal)</label>
-              <Input {...register('hero_headline')} />
+              <Input {...register('hero_headline')} error={errors.hero_headline ? 'Confira o tamanho e preencha o campo.' : undefined} />
             </div>
             <div className="space-y-1">
               <label className="text-xs font-bold uppercase text-zinc-500">Subheadline (Texto de Apoio)</label>
-              <Textarea {...register('hero_subheadline')} />
+              <Textarea {...register('hero_subheadline')} error={errors.hero_subheadline ? 'Confira o tamanho e preencha o campo.' : undefined} />
             </div>
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label className="text-xs font-bold uppercase text-zinc-500">Texto Botão Primário</label>
-                <Input {...register('cta_primary_text')} />
+                <Input {...register('cta_primary_text')} error={errors.cta_primary_text ? 'Confira o tamanho e preencha o campo.' : undefined} />
               </div>
               <div className="space-y-1">
                 <label className="text-xs font-bold uppercase text-zinc-500">Texto Botão Secundário</label>
-                <Input {...register('cta_secondary_text')} />
+                <Input {...register('cta_secondary_text')} error={errors.cta_secondary_text ? 'Confira o tamanho e preencha o campo.' : undefined} />
               </div>
             </div>
           </CardContent>
@@ -148,7 +157,7 @@ export function SiteSettings() {
             <CardTitle className="text-sm font-bold uppercase text-zinc-500">Texto Institucional Curto</CardTitle>
           </CardHeader>
           <CardContent>
-            <Textarea {...register('about_text_short')} rows={4} placeholder="Breve resumo sobre a empresa para o rodapé ou seção sobre." />
+            <Textarea {...register('about_text_short')} error={errors.about_text_short ? 'Confira o tamanho e preencha o campo.' : undefined} rows={4} placeholder="Breve resumo sobre a empresa para o rodapé ou seção sobre." />
           </CardContent>
         </Card>
 

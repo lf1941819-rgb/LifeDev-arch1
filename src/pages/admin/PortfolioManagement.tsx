@@ -1,3 +1,4 @@
+import { matchesSearch } from '@/src/lib/utils';
 import React, { useState, useEffect } from 'react';
 import { 
   Plus, 
@@ -54,6 +55,7 @@ const initialForm: PortfolioItem = {
 
 export function PortfolioManagement() {
   const [items, setItems] = useState<PortfolioItem[]>([]);
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -216,12 +218,14 @@ export function PortfolioManagement() {
     );
   }
 
+  const filtered = items.filter(item => matchesSearch(search, item.title, item.category, item.client_label, item.short_description));
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="relative w-full max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-          <Input className="pl-10" placeholder="Buscar projetos..." />
+          <Input className="pl-10" placeholder="Buscar projetos..." aria-label="Buscar projetos" value={search} onChange={e => setSearch(e.target.value)} />
         </div>
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <Button variant="outline" className="gap-2 rounded-full" onClick={loadItems}>
@@ -240,6 +244,8 @@ export function PortfolioManagement() {
           ))
         ) : loadFailed ? (
           <p role="status" className="p-8 text-center text-sm text-zinc-500">Portfólio indisponível.</p>
+        ) : filtered.length === 0 && search.trim() ? (
+          <p role="status" className="col-span-full p-8 text-center text-sm text-zinc-500">Nenhum resultado para esta busca.</p>
         ) : items.length === 0 ? (
           <div className="col-span-full py-20 text-center bg-white rounded-2xl border border-dashed border-zinc-200">
             <div className="w-16 h-16 bg-zinc-50 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -252,7 +258,7 @@ export function PortfolioManagement() {
             </Button>
           </div>
         ) : (
-          items.map((item) => (
+          filtered.map((item) => (
             <Card key={item.id} className="overflow-hidden border-none shadow-sm group bg-white">
               <div className="aspect-video bg-zinc-100 relative overflow-hidden">
                 {resolveCoverImage(item) ? (

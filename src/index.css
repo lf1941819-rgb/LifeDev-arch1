@@ -413,3 +413,7 @@ a:focus-visible .ld-brand-mark .ld-hover-sweep {
     transition-duration: 0.01ms !important;
   }
 }
+
+.agent-portrait-surface {
+  background: radial-gradient(ellipse at 50% 68%, rgb(227 28 45 / 12%), transparent 68%);
+}

@@ -1,6 +1,7 @@
 import { Outlet, Link, useLocation, useOutletContext } from 'react-router-dom';
 import { Menu, X, ArrowUpRight, MessageCircle, Mail, Phone, ChevronRight, Instagram, Linkedin } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
+import { siteCopy } from '@/src/data/siteCopy';
 import { Button } from '@/src/components/ui/Button';
 import { BrandMark } from '@/src/components/brand/BrandMark';
 import { motion, AnimatePresence, useScroll } from 'motion/react';
@@ -186,7 +187,9 @@ export function PublicLayout() {
 
       {/* Main Content */}
       <main className="flex-grow">
-        <Outlet context={{ settings, contactEmail, whatsappUrl } satisfies PublicSiteContext} />
+        <Suspense fallback={<div role="status" className="min-h-[55vh] px-5 py-16 text-zinc-200 bg-dark arch-grid-dark">Carregando página…</div>}>
+          <Outlet context={{ settings, contactEmail, whatsappUrl } satisfies PublicSiteContext} />
+        </Suspense>
       </main>
 
       {/* Compact WhatsApp Floating Action */}
@@ -210,7 +213,7 @@ export function PublicLayout() {
                 <BrandMark variant="dark" />
               </Link>
               <p className="text-zinc-400 text-sm leading-relaxed max-w-sm">
-                Empresa de tecnologia aplicada que projeta sistemas proprietários, agentes autônomos, modelos especializados de IA e infraestrutura digital para operações empresariais.
+                {settings?.about_text_short?.trim() || siteCopy.about_text_short}
               </p>
               <div className="space-y-2.5 text-sm text-zinc-300">
                 <a

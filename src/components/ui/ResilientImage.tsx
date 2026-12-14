@@ -16,9 +16,9 @@ export function ResilientImage({
   className,
   imgClassName,
 }: ResilientImageProps) {
-  const [hasError, setHasError] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string>();
 
-  if (!src || hasError) {
+  if (!src || failedSrc === src) {
     return (
       <div
         className={cn(
@@ -49,12 +49,13 @@ export function ResilientImage({
   }
 
   return (
-    <div className={cn('relative overflow-hidden bg-graphite', className)}>
+    <div className={cn('relative overflow-hidden bg-dark-muted arch-grid-dark', className)}>
       <img
         src={src}
         alt={alt}
         referrerPolicy="no-referrer"
-        onError={() => setHasError(true)}
+        decoding="async"
+        onError={() => setFailedSrc(src)}
         className={cn('w-full h-full object-cover', imgClassName)}
       />
     </div>

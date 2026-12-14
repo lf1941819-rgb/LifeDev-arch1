@@ -1,3 +1,4 @@
+import { matchesSearch, formatArticleDate } from '@/src/lib/utils';
 import React, { useState, useEffect } from 'react';
 import { 
   Plus, 
@@ -44,6 +45,7 @@ const initialForm: Post = {
 
 export function PostsManagement() {
   const [posts, setPosts] = useState<Post[]>([]);
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -184,7 +186,7 @@ export function PostsManagement() {
                   {formData.published_at && (
                     <div className="flex items-center justify-between text-xs text-zinc-400">
                       <span>Publicado em:</span>
-                      <span>{new Date(formData.published_at).toLocaleDateString()}</span>
+                      <span>{formatArticleDate(formData.published_at)}</span>
                     </div>
                   )}
                 </div>
@@ -196,12 +198,14 @@ export function PostsManagement() {
     );
   }
 
+  const filtered = posts.filter(post => matchesSearch(search, post.title, post.category, post.status, post.summary));
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="relative w-full max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-          <Input className="pl-10" placeholder="Buscar posts..." />
+          <Input className="pl-10" placeholder="Buscar posts..." aria-label="Buscar posts" value={search} onChange={e => setSearch(e.target.value)} />
         </div>
         <Button className="gap-2 rounded-full px-6 w-full sm:w-auto" onClick={() => { setFormData(initialForm); setIsFormOpen(true); }}>
           <Plus className="w-4 h-4" /> Novo Post
@@ -215,6 +219,8 @@ export function PostsManagement() {
           ))
         ) : loadFailed ? (
           <p role="status" className="p-8 text-center text-sm text-zinc-500">Postagens indisponíveis.</p>
+        ) : filtered.length === 0 && search.trim() ? (
+          <p role="status" className="col-span-full p-8 text-center text-sm text-zinc-500">Nenhum resultado para esta busca.</p>
         ) : posts.length === 0 ? (
           <div className="py-20 text-center bg-white rounded-2xl border border-dashed border-zinc-200">
             <FileText className="w-8 h-8 text-zinc-300 mx-auto mb-4" />
@@ -222,7 +228,7 @@ export function PostsManagement() {
             <p className="text-sm text-zinc-500 mt-1">Comece criando seu primeiro artigo.</p>
           </div>
         ) : (
-          posts.map((post) => (
+          filtered.map((post) => (
             <Card key={post.id} className="border-none shadow-sm bg-white overflow-hidden hover:shadow-md transition-shadow">
               <CardContent className="p-4 flex items-center gap-4">
                 <div className="w-20 h-20 rounded-lg bg-zinc-100 flex-shrink-0 overflow-hidden">
@@ -250,7 +256,7 @@ export function PostsManagement() {
                   <div className="flex items-center gap-4 mt-2 text-zinc-400 text-xs">
                     <div className="flex items-center gap-1">
                       <Calendar className="w-3 h-3" />
-                      <span>{post.published_at ? new Date(post.published_at).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : 'Não publicado'}</span>
+                      <span>{post.published_at ? formatArticleDate(post.published_at) : 'Não publicado'}</span>
                     </div>
                   </div>
                 </div>

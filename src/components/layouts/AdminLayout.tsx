@@ -17,14 +17,14 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { authService } from '@/src/lib/supabase';
-import { cn } from '@/src/lib/utils';
+import { cn, matchesSearch } from '@/src/lib/utils';
 import { BrandMark } from '@/src/components/brand/BrandMark';
 
 export function AdminLayout() {
   const { email } = useOutletContext<AdminSession>();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [isSidebarOpen, setSidebarOpen] = useState(true);
+  const [isSidebarOpen, setSidebarOpen] = useState(() => window.matchMedia('(min-width: 768px)').matches);
   const [searchTerm, setSearchTerm] = useState('');
 
   const menuItems = [
@@ -48,11 +48,7 @@ export function AdminLayout() {
 
   const menuGroups = Array.from(new Set(menuItems.map((item) => item.group)));
 
-  const filteredItems = searchTerm.trim()
-    ? menuItems.filter((item) =>
-        item.label.toLowerCase().includes(searchTerm.toLowerCase())
-      )
-    : menuItems;
+  const filteredItems = menuItems.filter(item => matchesSearch(searchTerm, item.label, item.group));
 
   return (
     <div className="flex h-screen bg-surface-low overflow-hidden text-dark">
@@ -60,7 +56,7 @@ export function AdminLayout() {
       <aside
         className={cn(
           'bg-dark text-white border-r border-graphite-border transition-all duration-200 flex flex-col shrink-0',
-          isSidebarOpen ? 'w-64' : 'w-[72px]'
+          isSidebarOpen ? 'w-40 md:w-64' : 'w-14 md:w-[72px]'
         )}
       >
         <div className="h-[72px] flex items-center justify-between px-4 border-b border-graphite-border">
@@ -73,6 +69,7 @@ export function AdminLayout() {
           aria-label="Menu administrativo"
           className="flex-grow py-5 overflow-y-auto custom-scrollbar px-3 space-y-6"
         >
+          {filteredItems.length === 0 && <p role="status" className="px-3 text-sm text-zinc-400">Nenhum módulo encontrado.</p>}
           {menuGroups.map((group) => {
             const groupItems = filteredItems.filter((item) => item.group === group);
             if (groupItems.length === 0) return null;
@@ -138,6 +135,7 @@ export function AdminLayout() {
               type="button"
               onClick={() => setSidebarOpen((prev) => !prev)}
               aria-label="Alternar barra lateral"
+              aria-expanded={isSidebarOpen}
               className="w-10 h-10 rounded-lg border border-surface-border flex items-center justify-center text-dark hover:bg-surface-low transition-colors cursor-pointer shrink-0"
             >
               <PanelLeft className="w-4 h-4" />
@@ -150,6 +148,7 @@ export function AdminLayout() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Filtrar módulos administrativos..."
+                aria-label="Filtrar módulos administrativos"
                 className="w-full h-10 pl-10 pr-4 bg-surface-low border border-surface-border rounded-lg text-sm text-dark placeholder:text-zinc-400 focus-visible:outline-none focus-visible:border-dark"
               />
             </div>
@@ -160,7 +159,7 @@ export function AdminLayout() {
               <p className="text-xs font-semibold text-dark">Administração Life DevTech</p>
               {email && <p className="text-[11px] font-mono text-ink-subtle">{email}</p>}
             </div>
-            <div className="w-10 h-10 rounded-lg bg-dark text-white flex items-center justify-center font-mono text-xs font-semibold">
+            <div className="w-10 h-10 rounded-lg bg-dark text-white hidden sm:flex items-center justify-center font-mono text-xs font-semibold">
               LD
             </div>
           </div>

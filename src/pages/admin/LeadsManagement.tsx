@@ -1,3 +1,4 @@
+import { cn, matchesSearch } from '@/src/lib/utils';
 import React, { useState, useEffect } from 'react';
 import { 
   Mail, 
@@ -16,16 +17,15 @@ import {
 import { Card, CardContent } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
 import { Input } from '@/src/components/ui/Input';
-import { getLeads, updateLeadStatus } from '@/src/lib/supabase';
-import { cn } from '@/src/lib/utils';
+import { getLeads, updateLeadStatus, type CrmLead } from '@/src/lib/supabase';
 
 export function LeadsManagement() {
-  const [leads, setLeads] = useState<any[]>([]);
+  const [leads, setLeads] = useState<CrmLead[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [statusError, setStatusError] = useState('');
   const [search, setSearch] = useState('');
-  const [selectedLead, setSelectedLead] = useState<any | null>(null);
+  const [selectedLead, setSelectedLead] = useState<CrmLead | null>(null);
 
   useEffect(() => {
     loadLeads();
@@ -39,7 +39,7 @@ export function LeadsManagement() {
     setLoading(false);
   }
 
-  const handleStatusUpdate = async (id: string, status: string) => {
+  const handleStatusUpdate = async (id: string, status: CrmLead['status']) => {
     setStatusError('');
     const result = await updateLeadStatus(id, status).catch(() => null);
     if (!result || result.error) {
@@ -50,11 +50,7 @@ export function LeadsManagement() {
     setSelectedLead(current => current?.id === id ? { ...current, status } : current);
   };
 
-  const filteredLeads = leads.filter(l => 
-    l.name.toLowerCase().includes(search.toLowerCase()) ||
-    l.email.toLowerCase().includes(search.toLowerCase()) ||
-    l.company?.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredLeads = leads.filter(lead => matchesSearch(search, lead.name, lead.email, lead.company));
 
   return (
     <div className="space-y-6">
@@ -63,7 +59,7 @@ export function LeadsManagement() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
           <Input 
             className="pl-10 rounded-full" 
-            placeholder="Buscar por nome, e-mail ou empresa..." 
+            placeholder="Buscar por nome, e-mail ou empresa..." aria-label="Buscar leads"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -115,7 +111,7 @@ export function LeadsManagement() {
                   </td>
                   <td className="px-6 py-4">
                     <span className="text-[10px] font-bold text-primary bg-primary/5 px-2 py-1 rounded">
-                      {lead.service_interest}
+                      {lead.service_interest || lead.source || '—'}
                     </span>
                   </td>
                   <td className="px-6 py-4">
@@ -138,7 +134,9 @@ export function LeadsManagement() {
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <ArrowRight className="w-4 h-4 text-zinc-300 ml-auto group-hover:translate-x-1 transition-transform group-hover:text-primary" />
+                    <Button type="button" variant="ghost" size="icon" aria-label={`Ver detalhes de ${lead.name}`} onClick={() => setSelectedLead(lead)}>
+                      <ArrowRight className="w-4 h-4 text-zinc-500" />
+                    </Button>
                   </td>
                 </tr>
               ))
@@ -149,19 +147,19 @@ export function LeadsManagement() {
 
       {/* Detail Modal */}
       {selectedLead && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 animate-in fade-in duration-200">
-          <Card className="w-full max-w-2xl border-none shadow-2xl animate-in zoom-in-95 duration-200">
+        <div role="dialog" aria-modal="true" aria-labelledby="lead-detail-title" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 animate-in fade-in duration-200">
+          <Card className="w-full max-w-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto border-none shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between p-6 border-b border-zinc-100">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
                   <User className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-zinc-950">{selectedLead.name}</h3>
+                  <h3 id="lead-detail-title" className="text-xl font-bold text-zinc-950">{selectedLead.name}</h3>
                   <p className="text-xs text-zinc-500">{selectedLead.company || 'Empresa não informada'}</p>
                 </div>
               </div>
-              <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setSelectedLead(null)}>
+              <Button variant="ghost" size="icon" className="rounded-full" aria-label="Fechar detalhes do lead" onClick={() => setSelectedLead(null)}>
                 <X className="w-5 h-5" />
               </Button>
             </div>
@@ -184,24 +182,24 @@ export function LeadsManagement() {
                 <div className="space-y-4">
                    <div className="flex items-center gap-3 text-sm text-zinc-600">
                     <Clock className="w-4 h-4 text-primary" />
-                    <span>{new Date(selectedLead.created_at).toLocaleString('pt-BR')}</span>
+                    <span>{new Date(selectedLead.created_at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}</span>
                   </div>
                   <div className="flex items-center gap-3 text-sm text-zinc-600">
                     <MessageSquare className="w-4 h-4 text-primary" />
-                    <span className="font-bold">{selectedLead.service_interest}</span>
+                    <span>{selectedLead.source || 'Origem não informada'}{selectedLead.service_interest && ` · ${selectedLead.service_interest}`}</span>
                   </div>
                 </div>
               </div>
 
               <div className="bg-zinc-50 p-4 rounded-xl space-y-2">
                 <label className="text-[10px] font-bold uppercase text-zinc-400">Mensagem</label>
-                <p className="text-sm text-zinc-700 leading-relaxed italic">
+                <p className="text-sm text-zinc-700 leading-relaxed italic whitespace-pre-wrap break-words">
                   "{selectedLead.message || 'Sem mensagem adicional.'}"
                 </p>
               </div>
 
-              <div className="flex items-center justify-between pt-6 border-t border-zinc-100">
-                <div className="flex gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-6 border-t border-zinc-100">
+                <div className="flex flex-wrap gap-2">
                   <Button 
                     className="rounded-full gap-2" 
                     onClick={() => handleStatusUpdate(selectedLead.id, 'closed')}

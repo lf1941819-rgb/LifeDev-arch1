@@ -1,3 +1,5 @@
+import { formatArticleDate } from '@/src/lib/utils';
+import { AdminSitePages, AdminOrders, AdminAudit } from './AdminRecords';
 import { FormEvent, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
@@ -132,7 +134,7 @@ function AdminBlogPosts() {
           <div>
             <p className="font-semibold text-dark text-sm">{post.title}</p>
             <p className="text-xs text-ink-muted">
-              {[post.category, post.published_at && new Date(post.published_at).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })].filter(Boolean).join(' · ')}
+              {[post.category, post.published_at && formatArticleDate(post.published_at)].filter(Boolean).join(' · ')}
             </p>
           </div>
           <span className="text-xs font-mono text-primary">{post.status}</span>
@@ -149,7 +151,7 @@ export function AdminSectionPlaceholder({
 }: {
   title: string;
   description: string;
-  mode?: 'services' | 'blog' | 'media' | 'generic';
+  mode: 'services' | 'blog' | 'media' | 'pages' | 'orders' | 'audit';
 }) {
   return (
     <div className="space-y-6">
@@ -189,11 +191,9 @@ export function AdminSectionPlaceholder({
         </div>
       )}
 
-      {(!mode || mode === 'generic') && (
-        <div className="bg-surface border border-surface-border rounded-xl p-8 text-sm text-ink-muted">
-          Dados indisponíveis para este módulo.
-        </div>
-      )}
+      {mode === 'pages' && <AdminSitePages />}
+      {mode === 'orders' && <AdminOrders />}
+      {mode === 'audit' && <AdminAudit />}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { formatArticleDate } from '@/src/lib/utils';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from 'lucide-react';
@@ -241,7 +242,7 @@ export function BlogListPage() {
                   <div className="flex items-center gap-2 text-xs font-mono text-ink-subtle tabular-metrics">
                     <span className="text-primary font-semibold">{post.category}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{post.published_at}</span>
+                    <span>{formatArticleDate(post.published_at)}</span>
                   </div>
                   <h2 className="text-lg font-display font-bold text-dark group-hover:text-primary transition-colors leading-snug">
                     {post.title}
@@ -297,7 +298,7 @@ export function BlogDetailPage() {
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-ink-subtle tabular-metrics">
               <span className="text-primary font-semibold">{post.category}</span>
               <span aria-hidden="true">·</span>
-              <span>{post.published_at}</span>
+              <span>{formatArticleDate(post.published_at)}</span>
               <span aria-hidden="true">·</span>
               <span>Por {post.author}</span>
             </div>

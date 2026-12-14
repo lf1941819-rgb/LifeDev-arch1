@@ -1,3 +1,4 @@
+import { siteCopy } from '@/src/data/siteCopy';
 import { useId, useRef, useState, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -206,7 +207,8 @@ export function CinematicAgentsHero({ settings, onSelectAgent }: CinematicAgents
 
               {/* Refined Editorial Headline */}
               <h1 className="font-display text-[clamp(2.2rem,3.6vw,3.4rem)] leading-[1.08] tracking-[-0.025em] text-white">
-                {settings?.hero_headline?.trim() || (
+                {settings?.hero_headline?.trim() && settings.hero_headline.trim() !== siteCopy.hero_headline
+                  ? settings.hero_headline.trim() : (
                   <>
                     <span className="font-normal text-zinc-100 block">Criamos</span>
                 <span className="font-semibold text-primary block">
@@ -221,7 +223,7 @@ export function CinematicAgentsHero({ settings, onSelectAgent }: CinematicAgents
 
               {/* Clean, Balanced Subheadline */}
               <p className="text-[15px] sm:text-[17px] font-light text-zinc-300/90 leading-[1.68] max-w-[445px]">
-                {settings?.hero_subheadline?.trim() || 'Desenvolvemos modelos proprietários, equipes de IA especializadas e arquiteturas autônomas que integram inteligência, software e automação na rotina da empresa.'}
+                {settings?.hero_subheadline?.trim() || siteCopy.hero_subheadline}
               </p>
             </motion.div>
 
@@ -235,7 +237,7 @@ export function CinematicAgentsHero({ settings, onSelectAgent }: CinematicAgents
               <Button asChild size="lg" variant="primary">
                 <a href="#equipe-agentes">
                 <span className="inline-flex items-center">
-                  {settings?.cta_primary_text?.trim() || 'Conhecer nossa equipe'}
+                  {settings?.cta_primary_text?.trim() || siteCopy.cta_primary_text}
                   <ArrowRight className="ml-2 w-4 h-4" />
                 </span>
               </a>
@@ -243,7 +245,7 @@ export function CinematicAgentsHero({ settings, onSelectAgent }: CinematicAgents
               <Button asChild size="lg" variant="outline-dark">
                 <a href="#arquitetura-ia">
                   <Play className="mr-2 w-3.5 h-3.5 text-primary" />
-                  {settings?.cta_secondary_text?.trim() || 'Ver nossa tecnologia em ação'}
+                  {settings?.cta_secondary_text?.trim() || siteCopy.cta_secondary_text}
                 </a>
               </Button>
               <Link
@@ -472,9 +474,10 @@ export function CinematicAgentsHero({ settings, onSelectAgent }: CinematicAgents
                       isActive ? 'border-primary/80' : 'border-white/10'
                     )}
                   >
-                    <div className="aspect-[4/4] relative overflow-hidden pt-2 px-1">
+                    <div className="aspect-[4/4] relative overflow-hidden pt-2 px-1 agent-portrait-surface">
                       <img
                         src={agent.cutoutPortrait}
+                        decoding="async"
                         alt={`${agent.name} — ${agent.specialty}`}
                         className="w-full h-full object-contain object-bottom agent-cutout-shadow"
                       />
@@ -501,7 +504,7 @@ export function CinematicAgentsHero({ settings, onSelectAgent }: CinematicAgents
         {/* Bottom Integrated Infinite Capabilities Marquee */}
         <nav
           aria-label="Competências tecnológicas Life DevTech"
-          className="relative z-40 mt-7 lg:mt-4 border-t border-white/10 bg-dark/55 backdrop-blur-sm py-3.5 marquee-viewport overflow-hidden"
+          className="relative z-40 mt-7 lg:mt-4 border-t border-white/10 bg-dark-muted py-3.5 marquee-viewport overflow-hidden"
         >
           <div className="marquee-track">
             {[0, 1].map((copyIndex) => {
@@ -525,7 +528,7 @@ export function CinematicAgentsHero({ settings, onSelectAgent }: CinematicAgents
                         <span className="relative flex items-center justify-center w-6 h-6 rounded-md bg-white/[0.04] border border-white/10 group-hover:border-primary/60 text-primary transition-colors shrink-0">
                           <item.icon className="w-3.5 h-3.5" />
                         </span>
-                        <span className="text-xs sm:text-[13px] font-medium tracking-wide text-zinc-300 group-hover:text-white whitespace-nowrap transition-colors">
+                        <span className="text-xs sm:text-[13px] font-medium tracking-wide text-zinc-100 group-hover:text-white whitespace-nowrap transition-colors">
                           {item.label}
                         </span>
                       </a>
@@ -618,9 +621,10 @@ function HeroAgentCharacter({
         />
 
         {/* True Transparent RGBA Cutout Image */}
-        <div className="relative aspect-[3/4] w-full">
+        <div className="relative aspect-[3/4] w-full agent-portrait-surface">
           <img
             src={agent.cutoutPortrait}
+            decoding="async"
             alt={`${agent.name} — ${agent.specialty}`}
             className={cn(
               'w-full h-full object-contain object-bottom transition-all duration-300',

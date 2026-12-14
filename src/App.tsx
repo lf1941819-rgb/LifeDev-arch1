@@ -70,7 +70,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <ScrollManager />
-        <Suspense fallback={<div role="status" className="p-8">Carregando…</div>}>
+        <Suspense fallback={<div role="status" className="min-h-screen bg-dark text-zinc-200 p-8">Carregando…</div>}>
           <Routes>
             {/* Public Surfaces */}
             <Route element={<PublicLayout />}>
@@ -110,7 +110,8 @@ export default function App() {
                   element={
                     <AdminSectionPlaceholder
                       title="Pedidos & Vendas"
-                      description="A gestão de pedidos e os pagamentos online estão indisponíveis até a integração com um provedor de pagamentos."
+                      description="Consulta de pedidos registrados na base comercial."
+                      mode="orders"
                     />
                   }
                 />
@@ -120,6 +121,7 @@ export default function App() {
                     <AdminSectionPlaceholder
                       title="Gestão de Páginas"
                       description="Estrutura de páginas institucionais e rotas públicas ativas na plataforma."
+                      mode="pages"
                     />
                   }
                 />
@@ -159,6 +161,7 @@ export default function App() {
                     <AdminSectionPlaceholder
                       title="Registros de Auditoria"
                       description="Histórico operacional e monitoramento de eventos administrativos."
+                      mode="audit"
                     />
                   }
                 />

@@ -124,10 +124,19 @@ export async function submitLead(data: LeadSubmission) {
   return { error: result.error ?? (result.status === 201 ? null : 'Lead write was not confirmed') };
 }
 
+export type CrmLead = DashboardLead & {
+  whatsapp: string | null;
+  message: string | null;
+  status: 'new' | 'contacted' | 'closed' | 'archived';
+  source: string | null;
+};
+
 export async function getLeads() {
   const supabase = await getSupabase();
   if (!supabase) return { data: [], error: 'Not configured' };
-  return await supabase.from('contact_leads').select('*').order('created_at', { ascending: false });
+  return await supabase.from('contact_leads')
+    .select('id, name, email, company, whatsapp, service_interest, message, source, status, created_at')
+    .order('created_at', { ascending: false }).order('id').returns<CrmLead[]>();
 }
 
 export async function updateLeadStatus(id: string, status: string) {
@@ -208,4 +217,37 @@ export async function updateSiteSettings(settings: any) {
   if (!supabase) return { error: 'Not configured' };
   // settings.id is true in the singleton pattern
   return await supabase.from('site_settings').upsert({ ...settings, id: true }).select('id').single();
+}
+
+export type AdminOrder = {
+  id: string;
+  status: string;
+  total_amount: number;
+  currency: string;
+  payment_provider: string;
+  created_at: string;
+};
+
+export type AdminAuditEvent = {
+  id: string;
+  entity: string;
+  record_id: string;
+  action: string;
+  created_at: string;
+};
+
+export async function getAdminOrders(from: number, to: number) {
+  const supabase = await getSupabase();
+  if (!supabase) return { data: null, count: null, error: 'Not configured' };
+  return await supabase.from('orders')
+    .select('id, status, total_amount, currency, payment_provider, created_at', { count: 'exact' })
+    .order('created_at', { ascending: false }).order('id').range(from, to).returns<AdminOrder[]>();
+}
+
+export async function getAdminAuditEvents(from: number, to: number) {
+  const supabase = await getSupabase();
+  if (!supabase) return { data: null, count: null, error: 'Not configured' };
+  return await supabase.from('audit_logs')
+    .select('id, entity, record_id, action, created_at', { count: 'exact' })
+    .order('created_at', { ascending: false }).order('id').range(from, to).returns<AdminAuditEvent[]>();
 }
