@@ -16,7 +16,7 @@ export function AdminSitePages() {
       {pages.map(([label, href]) => (
         <li key={href} className="p-4 flex flex-wrap justify-between gap-2">
           <span className="font-medium">{label}</span>
-          <Link to={href} className="font-mono text-sm text-primary hover:underline">{href}</Link>
+          <Link to={href} reloadDocument className="font-mono text-sm text-primary hover:underline">{href}</Link>
         </li>
       ))}
     </ul>

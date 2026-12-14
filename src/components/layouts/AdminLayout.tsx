@@ -110,6 +110,7 @@ export function AdminLayout() {
         <div className="p-3 border-t border-graphite-border space-y-1">
           <Link
             to="/"
+            reloadDocument
             className="flex items-center px-3 py-2.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
           >
             <ArrowUpRight className={cn('w-4 h-4 shrink-0', isSidebarOpen ? 'mr-3' : 'mx-auto')} />

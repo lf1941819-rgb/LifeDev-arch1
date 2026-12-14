@@ -334,6 +334,7 @@ export function PublicLayout() {
                 </Button>
                 <Link
                   to="/admin/login"
+                  reloadDocument
                   className="text-xs font-mono text-zinc-400 hover:text-white transition-colors py-1"
                 >
                   Acesso Administrativo →
