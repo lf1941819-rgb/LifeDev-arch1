@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { leadRequestSchema } from '../src/lib/leadSubmission';
+import { leadRequestSchema } from '../src/lib/leadSubmission.js';
 
 const maxBodyBytes = 28_000;
 
