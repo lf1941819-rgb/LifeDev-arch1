@@ -50,10 +50,10 @@ export function BudgetPage() {
                 Entrada Técnica &amp; Orçamento
               </span>
               <h1 className="text-4xl lg:text-5xl font-display font-bold leading-[1.06] text-dark">
-                Estruture sua arquitetura de IA, agentes ou sistema próprio.
+                Solicite um orçamento de software sob medida
               </h1>
               <p className="text-ink-muted text-base lg:text-lg leading-relaxed">
-                Descreva o contexto operacional da sua empresa. Avaliamos os requisitos de engenharia, integrações e automação para entregar uma proposta técnica em até 24 horas úteis.
+                Você sabe que o processo manual está drenando sua equipe, só não sabe quanto custa resolver. Peça o diagnóstico e receba uma proposta com escopo e investimento definidos.
               </p>
             </div>
 

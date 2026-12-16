@@ -385,10 +385,6 @@ export function PublicLayout() {
               <p className="text-xs text-zinc-400">
                 © {new Date().getFullYear()} Life DevTech | Engenharia de Software, Sistemas e Inteligência Aplicada.
               </p>
-              <p className="text-xs text-zinc-500">
-                Operação tecnológica independente integrada ao ecossistema{' '}
-                <span className="text-zinc-300 font-medium">Hub LE FREIRE</span>.
-              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-6 text-xs text-zinc-400">

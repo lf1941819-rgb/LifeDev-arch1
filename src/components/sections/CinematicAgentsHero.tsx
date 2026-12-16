@@ -207,23 +207,12 @@ export function CinematicAgentsHero({ settings, onSelectAgent }: CinematicAgents
 
               {/* Refined Editorial Headline */}
               <h1 className="font-display text-[clamp(2.2rem,3.6vw,3.4rem)] leading-[1.08] tracking-[-0.025em] text-white">
-                {settings?.hero_headline?.trim() && settings.hero_headline.trim() !== siteCopy.hero_headline
-                  ? settings.hero_headline.trim() : (
-                  <>
-                    <span className="font-normal text-zinc-100 block">Criamos</span>
-                <span className="font-semibold text-primary block">
-                  agentes inteligentes
-                </span>
-                <span className="font-normal text-zinc-100 block">
-                  para operações reais.
-                </span>
-                  </>
-                )}
+                {siteCopy.hero_headline}
               </h1>
 
               {/* Clean, Balanced Subheadline */}
               <p className="text-[15px] sm:text-[17px] font-light text-zinc-300/90 leading-[1.68] max-w-[445px]">
-                {settings?.hero_subheadline?.trim() || siteCopy.hero_subheadline}
+                {siteCopy.hero_subheadline}
               </p>
             </motion.div>
 

@@ -26,6 +26,8 @@ export function resolveCoverImage(cover: {
 
 export interface ServiceDetail extends Service {
   code: string;
+  h1: string;
+  headline: string;
   deliverables: string[];
   architecture: string;
   layer: string;
@@ -38,6 +40,9 @@ export const SERVICES: ServiceDetail[] = [
     slug: 'sistemas-web',
     layer: 'CAMADA DE ENGENHARIA CORE',
     title: 'Sistemas Proprietários & Plataformas',
+    h1: 'Desenvolvimento de sistemas web sob medida',
+    headline:
+      'Você abre a planilha e bate aquela insegurança: será que esse número está certo? Transformamos processos de planilha em sistemas web com dados centralizados e acesso controlado.',
     short_description:
       'Software sob medida com regras de negócio próprias, bancos relacionais estruturados e controle de acesso multi-perfil.',
     description:
@@ -62,6 +67,9 @@ export const SERVICES: ServiceDetail[] = [
     slug: 'automacoes',
     layer: 'CAMADA DE INTELIGÊNCIA & AGENTES',
     title: 'IA Aplicada, Agentes Autônomos & Automação',
+    h1: 'Automação de processos empresariais',
+    headline:
+      'Todo dia alguém da sua equipe copia, cola e confere a mesma informação, torcendo para não errar. Automatizamos essas etapas para reduzir retrabalho e erros silenciosos.',
     short_description:
       'Agentes especializados, orquestração de workflows e modelos conectados aos dados e sistemas reais da empresa.',
     description:
@@ -86,6 +94,9 @@ export const SERVICES: ServiceDetail[] = [
     slug: 'paineis-admin',
     layer: 'CAMADA DE COMANDO OPERACIONAL',
     title: 'Sistemas de Inteligência Operacional & Backoffice',
+    h1: 'Painéis administrativos para gestão empresarial',
+    headline:
+      'Um bom lead some no meio do caminho e você só descobre quando já perdeu a venda. Criamos painéis que mostram os contatos e suas etapas para você acompanhar as oportunidades.',
     short_description:
       'Centros de comando executivo para gerir leads, pedidos, conteúdos, auditoria e fluxos críticos em uma única interface.',
     description:
@@ -110,6 +121,9 @@ export const SERVICES: ServiceDetail[] = [
     slug: 'sites-profissionais',
     layer: 'CAMADA DE INFRAESTRUTURA DIGITAL',
     title: 'Plataformas Institucionais de Alta Autoridade',
+    h1: 'Criação de sites profissionais para empresas',
+    headline:
+      'Alguém indica sua empresa, a pessoa entra no seu site e sai sem chamar. Criamos sites profissionais que transmitem confiança e facilitam o primeiro contato.',
     short_description:
       'Presença tecnológica proprietária projetada para comunicar posicionamento avançado e converter decisores.',
     description:
@@ -134,6 +148,9 @@ export const SERVICES: ServiceDetail[] = [
     slug: 'landing-pages',
     layer: 'CAMADA DE AQUISIÇÃO',
     title: 'Interfaces de Conversão & Captação Qualificada',
+    h1: 'Criação de landing pages',
+    headline:
+      'Você paga pelo clique, a pessoa chega e some sem deixar nem o telefone. Criamos landing pages que apresentam a oferta com clareza e encaminham os contatos captados ao seu CRM ou WhatsApp.',
     short_description:
       'Páginas de alta precisão focadas em capturar demanda com validação de dados, contexto técnico e baixa fricção.',
     description:
@@ -158,6 +175,9 @@ export const SERVICES: ServiceDetail[] = [
     slug: 'ecommerce',
     layer: 'CAMADA TRANSACIONAL',
     title: 'Infraestrutura de Comércio & Checkout Digital',
+    h1: 'Desenvolvimento de e-commerce',
+    headline:
+      'O cliente quer comprar, pede pelo direct, espera resposta e desiste. Criamos sua loja virtual com catálogo e checkout integrado para facilitar a compra sem depender de atendimento manual em cada pedido.',
     short_description:
       'Ambientes transacionais preparados para operar catálogo, pagamentos integrados e controle de pedidos em escala.',
     description:
@@ -401,38 +421,166 @@ export const BLOG_POSTS: BlogPost[] = [
   },
 ];
 
-export const FAQS = [
+export interface FaqItem {
+  id: string;
+  route: string;
+  question: string;
+  answer: string;
+  links?: Array<{ label: string; to: string }>;
+}
+
+export const ALL_FAQS: FaqItem[] = [
   {
-    question: 'Qual o escopo de atuação da Life DevTech?',
+    id: 'F01',
+    route: '/',
+    question: 'O que a Life DevTech desenvolve?',
     answer:
-      'Atuamos na engenharia de sistemas web proprietários, inteligência artificial aplicada, agentes autônomos, automação operacional, plataformas institucionais de alto padrão e infraestruturas de venda digital.',
+      'A Life DevTech desenvolve sistemas web, agentes de IA, automação de processos, painéis administrativos, sites, landing pages e e-commerce sob medida. O diagnóstico define qual arquitetura atende à operação e quais integrações serão necessárias.',
+    links: [
+      { label: 'Ver todos os serviços', to: '/servicos' },
+      { label: 'Solicitar orçamento', to: '/orcamento' },
+    ],
   },
   {
-    question: 'Vocês desenvolvem agentes autônomos e soluções de IA integradas a sistemas existentes?',
+    id: 'F02',
+    route: '/',
+    question: 'Quanto custa um agente de IA para empresas?',
     answer:
-      'Sim. Projetamos agentes e fluxos inteligentes conectados por APIs e webhooks ao CRM, atendimento (como WhatsApp), bancos de dados e sistemas internos já utilizados pela empresa.',
+      'O investimento depende dos canais de atendimento, integrações, regras de execução e volume de utilização. A Life DevTech avalia esses requisitos no diagnóstico e apresenta proposta com escopo definido. Não existe preço único para todos os agentes.',
+    links: [
+      { label: 'Solicitar diagnóstico e orçamento', to: '/orcamento' },
+    ],
   },
   {
-    question: 'Qual o investimento e prazo médio dos projetos?',
+    id: 'F03',
+    route: '/servicos/automacoes',
+    question: 'Agentes de IA para atendimento podem integrar WhatsApp e CRM?',
     answer:
-      'Interfaces de conversão começam em R$ 1.500 (prazo típico de 7 a 15 dias). Plataformas institucionais variam de 20 a 45 dias. Sistemas proprietários e automações com IA trabalham em desenvolvimento modular após diagnóstico técnico.',
+      'Sim. Projetamos agentes que podem classificar solicitações, consultar dados autorizados, registrar contatos no CRM e encaminhar demandas pelo canal definido. A integração depende das APIs e permissões disponíveis, com encaminhamento humano para as situações previstas.',
+    links: [
+      { label: 'Ver painéis administrativos e CRM', to: '/servicos/paineis-admin' },
+      { label: 'Solicitar orçamento', to: '/orcamento' },
+    ],
   },
   {
-    question: 'As soluções desenvolvidas pertencem à empresa contratante?',
+    id: 'F04',
+    route: '/servicos/automacoes',
+    question: 'Como funciona a automação de processos empresariais?',
     answer:
-      'Sim. Desenvolvemos arquiteturas proprietárias alinhadas às regras de negócio da organização, com base técnica documentada, segurança de acesso e autonomia evolutiva.',
+      'A automação conecta tarefas, regras e eventos de um processo para reduzir etapas manuais. Mapeamos entradas, sistemas, decisões e tratamento de falhas; depois implementamos as etapas acordadas com registros de execução.',
+    links: [
+      { label: 'Solicitar diagnóstico', to: '/orcamento' },
+    ],
   },
   {
+    id: 'F05',
+    route: '/servicos/sistemas-web',
+    question: 'Quanto custa o desenvolvimento de sistemas web sob medida?',
+    answer:
+      'O investimento depende dos módulos, perfis de acesso, regras de negócio, volume de dados e integrações. O diagnóstico permite definir escopo e estimativa de investimento antes da execução.',
+  },
+  {
+    id: 'F06',
+    route: '/servicos/sistemas-web',
+    question: 'É possível substituir planilhas por um sistema web sob medida?',
+    answer:
+      'Sim. Um sistema web pode centralizar dados, regras e permissões antes distribuídos em planilhas. A migração depende da estrutura e qualidade dos dados existentes, que são avaliadas no diagnóstico.',
+    links: [
+      { label: 'Conhecer painéis administrativos', to: '/servicos/paineis-admin' },
+    ],
+  },
+  {
+    id: 'F07',
+    route: '/servicos/paineis-admin',
+    question: 'Como funciona um painel administrativo para gestão de leads?',
+    answer:
+      'O painel reúne contatos, etapas de negociação e informações de acompanhamento em uma interface. Integrações com fontes autorizadas permitem atualizar os registros conforme a disponibilidade dos dados, com permissões de acesso definidas.',
+  },
+  {
+    id: 'F08',
+    route: '/servicos/sites-profissionais',
+    question: 'A criação de sites para empresas garante aparecer no Google?',
+    answer:
+      'Nenhum fornecedor pode garantir posição ou indexação. Desenvolvemos sites com estrutura semântica, metadados, navegação responsiva, SEO técnico e captação de leads integrada quando prevista no projeto. O desempenho orgânico depende também da demanda, concorrência e qualidade do conteúdo.',
+    links: [
+      { label: 'Ver criação de landing pages', to: '/servicos/landing-pages' },
+    ],
+  },
+  {
+    id: 'F09',
+    route: '/servicos/landing-pages',
+    question: 'Uma landing page para captação de leads pode enviar dados diretamente ao CRM?',
+    answer:
+      'Sim. A landing page pode validar os campos de um formulário e encaminhar os dados ao CRM ou atendimento configurado, incluindo a origem quando disponível. A medição respeita as regras de consentimento e integrações definidas.',
+    links: [
+      { label: 'Ver painéis administrativos e CRM', to: '/servicos/paineis-admin' },
+    ],
+  },
+  {
+    id: 'F10',
+    route: '/servicos/ecommerce',
+    question: 'A criação de uma loja virtual inclui checkout e gestão de pedidos?',
+    answer:
+      'Sim, no escopo de desenvolvimento de e-commerce da Life DevTech é possível integrar catálogo, gateway de checkout e acompanhamento de pedidos. Recursos adicionais dependem dos requisitos e das integrações contratadas.',
+    links: [
+      { label: 'Solicitar orçamento', to: '/orcamento' },
+    ],
+  },
+  {
+    id: 'F11',
+    route: '/processo',
+    question: 'Qual é o prazo de desenvolvimento de um projeto?',
+    answer:
+      'O prazo é definido de acordo com o escopo e as integrações necessárias, por etapas de entrega e homologação. O diagnóstico estabelece o cronograma adequado antes da execução; a proposta comercial é a referência do prazo contratado.',
+    links: [
+      { label: 'Comparar modelos de contratação', to: '/planos' },
+    ],
+  },
+  {
+    id: 'F12',
+    route: '/',
+    question: 'O código e a arquitetura pertencem à empresa contratante?',
+    answer:
+      'As condições de entrega, uso e propriedade do código são definidas no contrato. Projetamos bases documentadas, regras de negócio próprias e controles de acesso para favorecer a autonomia prevista no escopo.',
+  },
+  {
+    id: 'F13',
+    route: '/',
     question: 'Como funciona o diagnóstico técnico inicial?',
     answer:
-      'Você envia os objetivos e requisitos pelo formulário de diagnóstico ou nos aciona pelo WhatsApp. Analisamos a arquitetura necessária e respondemos com uma proposta técnica e comercial em até 24 horas úteis.',
+      'A empresa envia o problema, requisitos e contexto pelo formulário ou WhatsApp. A equipe avalia os sistemas envolvidos, requisitos e arquitetura para apresentar uma proposta técnica e comercial.',
+    links: [
+      { label: 'Abrir formulário de orçamento', to: '/orcamento' },
+    ],
   },
   {
-    question: 'Vocês oferecem acompanhamento e evolução pós-implantação?',
+    id: 'F14',
+    route: '/',
+    question: 'Existe acompanhamento depois da implantação?',
     answer:
-      'Sim. Mantemos planos de sustentação e evolução contínua para expandir módulos, ajustar integrações e acompanhar o crescimento operacional da plataforma.',
+      'Sim. Há possibilidade de contratar sustentação e evolução contínua conforme o escopo, para ajustar integrações e desenvolver módulos adicionais. A contratação define atividades, limites e prazos de atendimento.',
+  },
+  {
+    id: 'F15',
+    route: '/servicos/landing-pages',
+    question: 'Quanto custa criar uma landing page?',
+    answer:
+      'O preço de referência atualmente informado no catálogo é a partir de R$ 1.500, com prazo típico de 7 a 15 dias informado na FAQ. O valor e o prazo finais dependem do conteúdo, formulário e integrações acordados.',
+  },
+  {
+    id: 'F16',
+    route: '/servicos/sites-profissionais',
+    question: 'Quanto tempo leva a criação de um site institucional?',
+    answer:
+      'A referência atual informada na FAQ é de 20 a 45 dias para plataformas institucionais. O prazo definitivo depende do escopo, conteúdo, integrações e etapas de aprovação.',
   },
 ];
+
+export const FAQS: FaqItem[] = ALL_FAQS.filter((item) => item.route === '/');
+
+export function getFaqsByRoute(route: string): FaqItem[] {
+  return ALL_FAQS.filter((item) => item.route === route);
+}
 
 export const WHATSAPP_CONFIG = {
   number: '5511920559685',

@@ -1,8 +1,8 @@
 import { formatArticleDate } from '@/src/lib/utils';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Plus, Minus, MessageCircle } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { ArrowRight, ArrowUpRight, MessageCircle } from 'lucide-react';
+import { motion } from 'motion/react';
 import { usePublicSite } from '@/src/components/layouts/PublicLayout';
 import { Button } from '@/src/components/ui/Button';
 import { ResilientImage } from '@/src/components/ui/ResilientImage';
@@ -13,17 +13,16 @@ import { ProprietaryModelsSection } from '@/src/components/sections/ProprietaryM
 import { EnterpriseSolutionsSection } from '@/src/components/sections/EnterpriseSolutionsSection';
 import { AgentDossierModal } from '@/src/components/sections/AgentDossierModal';
 import { LeadCaptureSection } from '@/src/components/sections/LeadCaptureSection';
+import { FaqAccordion } from '@/src/components/sections/FaqAccordion';
 import { AgentProfile } from '@/src/data/agents';
 import {
   BLOG_POSTS,
   FAQS,
   ARCHITECTURE_SHOWCASES,
 } from '@/src/constants';
-import { cn } from '@/src/lib/utils';
 
 export function HomePage() {
   const { settings, whatsappUrl } = usePublicSite();
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [modalAgent, setModalAgent] = useState<AgentProfile | null>(null);
 
   return (
@@ -203,48 +202,8 @@ export function HomePage() {
               </a>
             </div>
 
-            <div className="lg:col-span-8 bg-surface-low border border-surface-border rounded-xl divide-y divide-surface-border">
-              {FAQS.map((item, i) => {
-                const isOpen = openFaq === i;
-                return (
-                  <div key={i} className="px-6 sm:px-8">
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      onClick={() => setOpenFaq(isOpen ? null : i)}
-                      className="w-full flex items-center justify-between py-6 text-left gap-6 group cursor-pointer"
-                    >
-                      <span className="text-base sm:text-lg font-display font-bold text-dark group-hover:text-primary transition-colors">
-                        {item.question}
-                      </span>
-                      <span
-                        className={cn(
-                          'w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 transition-colors duration-150',
-                          isOpen
-                            ? 'bg-dark border-dark text-white'
-                            : 'bg-surface border-surface-border text-dark'
-                        )}
-                      >
-                        {isOpen ? <Minus size={15} /> : <Plus size={15} />}
-                      </span>
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.15 }}
-                        >
-                          <p className="pb-6 text-sm sm:text-base text-ink-muted leading-relaxed max-w-3xl">
-                            {item.answer}
-                          </p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
+            <div className="lg:col-span-8">
+              <FaqAccordion items={FAQS} defaultOpenIndex={0} />
             </div>
           </div>
         </div>

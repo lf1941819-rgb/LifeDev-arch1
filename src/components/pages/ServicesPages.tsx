@@ -6,9 +6,11 @@ import { ResilientImage } from '@/src/components/ui/ResilientImage';
 import { LeadCaptureSection } from '@/src/components/sections/LeadCaptureSection';
 import { ProprietaryModelsSection } from '@/src/components/sections/ProprietaryModelsSection';
 import { EnterpriseSolutionsSection } from '@/src/components/sections/EnterpriseSolutionsSection';
+import { FaqAccordion } from '@/src/components/sections/FaqAccordion';
 import {
   SERVICES,
   BRAND_ASSETS,
+  getFaqsByRoute,
 } from '@/src/constants';
 
 const SLUG_ALIASES: Record<string, string> = {
@@ -26,10 +28,10 @@ export function ServicesPage() {
             Matriz de Engenharia &amp; IA
           </span>
           <h1 className="text-4xl lg:text-6xl font-display font-extrabold text-white max-w-4xl leading-[1.05]">
-            Capacidades tecnológicas desenhadas para operação empresarial real.
+            Desenvolvimento de software sob medida
           </h1>
           <p className="text-lg text-zinc-300 max-w-2xl leading-relaxed">
-            Estruturamos sistemas proprietários, agentes autônomos, inteligência aplicada e plataformas digitais conectadas ao fluxo real do seu negócio.
+            Você já pagou por uma ferramenta que ninguém usa porque ela não foi feita para sua empresa. Desenvolvemos software para o seu jeito de trabalhar, não o contrário.
           </p>
         </div>
       </section>
@@ -156,9 +158,9 @@ export function ServiceDetailPage() {
                 {service.code}. {service.layer}
               </span>
               <h1 className="text-4xl lg:text-5xl font-display font-extrabold text-white leading-[1.06]">
-                {service.title}
+                {service.h1}
               </h1>
-              <p className="text-lg text-zinc-300 leading-relaxed">{service.description}</p>
+              <p className="text-lg text-zinc-300 leading-relaxed">{service.headline}</p>
               <p className="text-base text-zinc-400 leading-relaxed">{service.content}</p>
               <div className="pt-2 flex flex-wrap gap-4">
                 <Button asChild size="lg" variant="primary">
@@ -208,6 +210,27 @@ export function ServiceDetailPage() {
         </div>
       </section>
 
+      {(() => {
+        const serviceFaqs = getFaqsByRoute(`/servicos/${service.slug}`);
+        if (serviceFaqs.length === 0) return null;
+        return (
+          <section className="py-16 lg:py-24 bg-surface border-b border-surface-border">
+            <div className="section-container max-w-4xl space-y-8">
+              <div className="space-y-3">
+                <span className="editorial-kicker">
+                  <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
+                  Perguntas Frequentes
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-display font-bold text-dark">
+                  Dúvidas frequentes sobre {service.h1.toLowerCase()}
+                </h2>
+              </div>
+              <FaqAccordion items={serviceFaqs} defaultOpenIndex={0} />
+            </div>
+          </section>
+        );
+      })()}
+
       <LeadCaptureSection />
     </div>
   );
@@ -225,10 +248,10 @@ export function SolutionsPage() {
               Soluções Proprietárias &amp; IA Aplicada
             </span>
             <h1 className="text-4xl lg:text-6xl font-display font-extrabold text-white leading-[1.05]">
-              Agentes autônomos, modelos especializados e sistemas de inteligência operacional.
+              Soluções de automação com IA
             </h1>
             <p className="text-lg text-zinc-300 leading-relaxed max-w-2xl">
-              Construímos arquiteturas próprias que conectam inteligência artificial, APIs e software sob medida diretamente à rotina comercial e operacional da organização.
+              Sua equipe termina o dia exausta de responder a mesma coisa, e o cliente continua esperando. Criamos soluções de IA que assumem etapas repetitivas e devolvem tempo ao seu time.
             </p>
             <div className="pt-2">
               <Button asChild size="lg" variant="primary">
@@ -261,19 +284,27 @@ export function SolutionsPage() {
 }
 
 export function ProcessPlansPage() {
+  const { pathname } = useLocation();
+  const isProcessRoute = pathname.replace(/\/+$/, '') === '/processo';
+  const processFaqs = isProcessRoute ? getFaqsByRoute('/processo') : [];
+
   return (
     <div>
       <section className="bg-dark text-white border-b border-graphite-border py-16 lg:py-24 arch-grid-dark">
         <div className="section-container space-y-6">
           <span className="editorial-kicker-dark">
             <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
-            Processo &amp; Modelos de Contratação
+            {isProcessRoute ? 'Processo de Engenharia' : 'Modelos de Contratação'}
           </span>
           <h1 className="text-4xl lg:text-5xl font-display font-extrabold text-white max-w-3xl leading-[1.08]">
-            Transparência de engenharia do diagnóstico à evolução contínua.
+            {isProcessRoute
+              ? 'Processo de desenvolvimento de software'
+              : 'Planos e modelos de contratação'}
           </h1>
           <p className="text-lg text-zinc-300 max-w-2xl leading-relaxed">
-            Formatos objetivos para cada nível de complexidade: interfaces rápidas de captação, plataformas corporativas ou sistemas proprietários com IA.
+            {isProcessRoute
+              ? 'O medo de começar um sistema e o custo nunca fechar paralisa sua decisão. Nosso processo define o escopo e os critérios de entrega para você aprovar cada etapa.'
+              : 'Assinar sem saber o que está incluído dá aquela sensação de armadilha. Nossos modelos apresentam escopo, prazo e investimento para você decidir com clareza.'}
           </p>
         </div>
       </section>
@@ -342,6 +373,23 @@ export function ProcessPlansPage() {
           ))}
         </div>
       </section>
+
+      {processFaqs.length > 0 && (
+        <section className="py-16 lg:py-24 bg-surface border-b border-surface-border">
+          <div className="section-container max-w-4xl space-y-8">
+            <div className="space-y-3">
+              <span className="editorial-kicker">
+                <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
+                Perguntas Frequentes
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-display font-bold text-dark">
+                Dúvidas frequentes sobre prazos e etapas
+              </h2>
+            </div>
+            <FaqAccordion items={processFaqs} defaultOpenIndex={0} />
+          </div>
+        </section>
+      )}
 
       <LeadCaptureSection />
     </div>

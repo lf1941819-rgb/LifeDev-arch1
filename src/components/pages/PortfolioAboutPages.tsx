@@ -35,10 +35,10 @@ export function PortfolioPage() {
               Ativos Digitais &amp; Dossiês de Arquitetura
             </span>
             <h1 className="text-4xl lg:text-6xl font-display font-extrabold text-white leading-[1.05]">
-              Sistemas, motores de IA e plataformas construídas para operar.
+              Portfólio de projetos de software e IA
             </h1>
             <p className="text-lg text-zinc-300 leading-relaxed">
-              Cada ativo abaixo representa uma arquitetura real de produto e engenharia: unindo inteligência operacional, automação por APIs e infraestrutura comercial escalável.
+              Medo de investir e receber só promessa bonita? Conheça as arquiteturas de software e IA do nosso portfólio e veja os problemas que elas foram projetadas para resolver.
             </p>
           </div>
 
@@ -135,21 +135,21 @@ export function AboutPage() {
                 Sobre a Life DevTech
               </span>
               <h1 className="text-4xl lg:text-6xl font-display font-extrabold text-white leading-[1.05]">
-                Tecnologia proprietária e inteligência aplicada para operações reais.
+                Life DevTech: engenharia de software e IA
               </h1>
               <p className="text-lg text-zinc-300 leading-relaxed">
-                A Life DevTech atua como laboratório e núcleo de engenharia voltado à construção de sistemas proprietários, agentes autônomos, modelos especializados de IA e infraestrutura digital de alto nível para organizações.
+                Você cansou de projetos de tecnologia que ninguém assume quando dão problema. Somos uma unidade de engenharia com responsabilidade técnica: projetamos e construímos o que o seu negócio precisa.
               </p>
             </div>
             <div className="lg:col-span-5 bg-graphite border border-graphite-border rounded-xl p-7 space-y-4">
               <span className="text-xs font-mono uppercase tracking-wider text-primary font-semibold">
-                Ecossistema Hub LE FREIRE
+                Responsabilidade Técnica
               </span>
               <h2 className="text-xl font-display font-bold text-white">
                 Visão técnica, estratégica e de produto
               </h2>
               <p className="text-sm text-zinc-300 leading-relaxed">
-                A Life DevTech integra o ecossistema do Hub LE FREIRE mantendo identidade, operação e engenharia independentes — unindo arquitetura computacional, design de produto e impacto comercial mensurável.
+                A Life DevTech atua com operação e engenharia independentes — unindo arquitetura computacional, design de produto e entrega técnica sob medida.
               </p>
             </div>
           </div>
@@ -214,10 +214,10 @@ export function BlogListPage() {
             Insights &amp; Publicações
           </span>
           <h1 className="text-4xl lg:text-6xl font-display font-extrabold text-white">
-            Publicações Life DevTech
+            Blog de tecnologia, IA e engenharia
           </h1>
           <p className="text-lg text-zinc-300 max-w-2xl leading-relaxed">
-            Artigos práticos sobre inteligência operacional, sistemas proprietários, arquitetura web e conversão digital.
+            Todo mundo fala de IA e você não sabe em quem acreditar. Aqui você encontra análises técnicas de quem constrói, com foco no que pode ser aplicado à sua operação.
           </p>
         </div>
       </section>
