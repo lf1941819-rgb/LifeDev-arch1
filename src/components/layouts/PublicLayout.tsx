@@ -1,6 +1,6 @@
 import { Outlet, Link, useLocation, useOutletContext } from 'react-router-dom';
 import { Menu, X, ArrowUpRight, MessageCircle, Mail, Phone, ChevronRight, Instagram, Linkedin } from 'lucide-react';
-import { Suspense, useState, useEffect } from 'react';
+import { Suspense, useState, useEffect, type SVGProps } from 'react';
 import { siteCopy } from '@/src/data/siteCopy';
 import { Button } from '@/src/components/ui/Button';
 import { BrandMark } from '@/src/components/brand/BrandMark';
@@ -11,8 +11,29 @@ import { WHATSAPP_CONFIG, EMAIL_CONFIG } from '@/src/constants';
 import { useSiteSettings, type SiteSettings } from '@/src/hooks/useSiteSettings';
 import { isMeasurementPage, measure, observePublicPage, measurementConsentKey, readMeasurementConsent, setMeasurementConsent, type MeasurementConsent } from '@/src/lib/measurement';
 
+function ThreadsIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      {...props}
+    >
+      <path d="M19 12a7 7 0 1 0-2.6 5.45" />
+      <path d="M16.5 11.5c0 2.5-1.5 4.2-3.9 4.2-1.8 0-3.1-1-3.1-2.5 0-1.6 1.3-2.5 3.3-2.5 1.3 0 2.4.3 3.2.8" />
+      <path d="M15.8 11.5c0-2.7-1.4-4.2-3.8-4.2-1.5 0-2.7.6-3.4 1.6" />
+      <path d="M15.8 11.5c.1 2.2 1.1 3.3 2.2 3.3 1.2 0 2-1.1 2-2.8" />
+    </svg>
+  );
+}
+
 const socialLinks = [
-  { name: 'Instagram', href: 'https://www.instagram.com/leandro.estrategia/', Icon: Instagram },
+  { name: 'Instagram', href: 'https://www.instagram.com/lefreire.ia/', Icon: Instagram },
+  { name: 'Threads', href: 'https://www.threads.com/@lefreire.ia', Icon: ThreadsIcon },
   { name: 'LinkedIn', href: 'https://www.linkedin.com/in/leandro-freire-9b3230450/', Icon: Linkedin },
 ];
 

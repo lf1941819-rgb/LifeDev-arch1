@@ -63,7 +63,7 @@ const STATIC_ROUTE_SEO: Record<string, Omit<RouteSeoEntry, 'path' | 'canonical' 
       'Medo de investir e receber só promessas? Conheça projetos e arquiteturas de software, IA, CRM e checkout da Life DevTech.',
   },
   '/sobre': {
-    title: 'Sobre a Life DevTech — Engenharia de Software',
+    title: 'Sobre a Life DevTech — Engenharia de Software | Life DevTech',
     description:
       'Cansou de projetos sem responsabilidade técnica? Conheça a Life DevTech, unidade de engenharia de software, IA e automação.',
   },

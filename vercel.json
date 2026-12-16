@@ -1,5 +1,6 @@
 {
   "framework": "vite",
+  "trailingSlash": false,
   "git": {
     "deploymentEnabled": { "main": false, "fix/lifedevtech-recovery-2026-12-14": false }
   },
@@ -48,9 +49,20 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/((?!api(?:/|$)|assets(?:/|$)|robots\\.txt$|sitemap\\.xml$|favicon\\.ico$|favicon\\.svg$|favicon-16x16\\.png$|favicon-32x32\\.png$|apple-touch-icon\\.png$).*)",
-      "destination": "/index.html"
-    }
+    { "source": "/solucoes", "destination": "/index.html" },
+    { "source": "/servicos", "destination": "/index.html" },
+    { "source": "/servicos/(automacoes|sistemas-web|paineis-admin|sites-profissionais|landing-pages|ecommerce)", "destination": "/index.html" },
+    { "source": "/portfolio", "destination": "/index.html" },
+    { "source": "/sobre", "destination": "/index.html" },
+    { "source": "/processo", "destination": "/index.html" },
+    { "source": "/planos", "destination": "/index.html" },
+    { "source": "/orcamento", "destination": "/index.html" },
+    { "source": "/pagamento", "destination": "/index.html" },
+    { "source": "/blog", "destination": "/index.html" },
+    { "source": "/blog/:slug", "destination": "/index.html" },
+    { "source": "/legal/privacidade", "destination": "/index.html" },
+    { "source": "/legal/termos", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" }
   ]
 }

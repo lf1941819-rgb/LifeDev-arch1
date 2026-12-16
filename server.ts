@@ -13,11 +13,54 @@ app.all('/api/leads', leads);
 app.all('/api/payments/:action/:paymentId?', payments);
 app.all('/api/*', (_request, response) => response.sendStatus(404));
 
+const SPA_ROUTE_PATTERNS = [
+  /^\/$/,
+  /^\/solucoes$/,
+  /^\/servicos$/,
+  /^\/servicos\/(automacoes|sistemas-web|paineis-admin|sites-profissionais|landing-pages|ecommerce)$/,
+  /^\/portfolio$/,
+  /^\/sobre$/,
+  /^\/processo$/,
+  /^\/planos$/,
+  /^\/orcamento$/,
+  /^\/pagamento$/,
+  /^\/blog$/,
+  /^\/blog\/[^/]+$/,
+  /^\/legal\/privacidade$/,
+  /^\/legal\/termos$/,
+  /^\/admin(\/.*)?$/,
+];
+
+const PERMANENT_REDIRECTS: Record<string, { destination: string; status: number }> = {
+  '/contato': { destination: '/orcamento', status: 308 },
+  '/servicos/sites-institucionais': { destination: '/servicos/sites-profissionais', status: 308 },
+  '/servicos/e-commerce': { destination: '/servicos/ecommerce', status: 308 },
+  '/servicos/agentes-ia': { destination: '/servicos/automacoes', status: 301 },
+};
+
 async function startServer() {
   if (process.env.NODE_ENV === 'production') {
     const dist = path.resolve('dist');
+    app.use((request, response, next) => {
+      if (request.path.length > 1 && request.path.endsWith('/') && !request.path.startsWith('/api/')) {
+        const cleanPath = request.path.replace(/\/+$/, '');
+        const query = request.originalUrl.includes('?') ? request.originalUrl.slice(request.originalUrl.indexOf('?')) : '';
+        return response.redirect(308, `${cleanPath}${query}`);
+      }
+      const redirectRule = PERMANENT_REDIRECTS[request.path];
+      if (redirectRule) {
+        const query = request.originalUrl.includes('?') ? request.originalUrl.slice(request.originalUrl.indexOf('?')) : '';
+        return response.redirect(redirectRule.status, `${redirectRule.destination}${query}`);
+      }
+      return next();
+    });
     app.use(express.static(dist));
-    app.get('*', (_request, response) => response.sendFile(path.join(dist, 'index.html')));
+    app.get('*', (request, response) => {
+      if (SPA_ROUTE_PATTERNS.some((pattern) => pattern.test(request.path))) {
+        return response.sendFile(path.join(dist, 'index.html'));
+      }
+      return response.status(404).sendFile(path.join(dist, '404.html'));
+    });
   } else {
     const vite = await createViteServer({
       server: { middlewareMode: true },
