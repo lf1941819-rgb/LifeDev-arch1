@@ -6,6 +6,7 @@ import { PublicLayout } from './components/layouts/PublicLayout';
 import { Button } from './components/ui/Button';
 import { HomePage } from './components/pages/HomePage';
 import { AuthGuard } from './components/admin/AuthGuard';
+import { applySeoToDocument, resolveRouteSeo } from './lib/seo';
 
 const BudgetPage = lazy(() => import('./components/pages/BudgetPage').then(m => ({ default: m.BudgetPage })));
 const PaymentPage = lazy(() => import('./pages/PaymentPage').then(m => ({ default: m.PaymentPage })));
@@ -26,6 +27,21 @@ const AboutPage = lazy(() => import('./components/pages/PortfolioAboutPages').th
 const BlogListPage = lazy(() => import('./components/pages/PortfolioAboutPages').then(m => ({ default: m.BlogListPage })));
 const BlogDetailPage = lazy(() => import('./components/pages/PortfolioAboutPages').then(m => ({ default: m.BlogDetailPage })));
 const LegalPage = lazy(() => import('./components/pages/PortfolioAboutPages').then(m => ({ default: m.LegalPage })));
+
+function SeoManager() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    applySeoToDocument(resolveRouteSeo(pathname));
+  }, [pathname]);
+
+  return null;
+}
+
+function PreserveQueryRedirect({ to }: { to: string }) {
+  const { search, hash } = useLocation();
+  return <Navigate to={`${to}${search}${hash}`} replace />;
+}
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -69,6 +85,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
+        <SeoManager />
         <ScrollManager />
         <Suspense fallback={<div role="status" className="min-h-screen bg-dark text-zinc-200 p-8">Carregando…</div>}>
           <Routes>
@@ -77,6 +94,8 @@ export default function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/solucoes" element={<SolutionsPage />} />
               <Route path="/servicos" element={<ServicesPage />} />
+              <Route path="/servicos/sites-institucionais" element={<PreserveQueryRedirect to="/servicos/sites-profissionais" />} />
+              <Route path="/servicos/e-commerce" element={<PreserveQueryRedirect to="/servicos/ecommerce" />} />
               <Route path="/servicos/:slug" element={<ServiceDetailPage />} />
               <Route path="/portfolio" element={<PortfolioPage />} />
               <Route path="/sobre" element={<AboutPage />} />
@@ -84,7 +103,7 @@ export default function App() {
               <Route path="/planos" element={<ProcessPlansPage />} />
               <Route path="/orcamento" element={<BudgetPage />} />
               <Route path="/pagamento" element={<PaymentPage />} />
-              <Route path="/contato" element={<BudgetPage />} />
+              <Route path="/contato" element={<PreserveQueryRedirect to="/orcamento" />} />
               <Route path="/blog" element={<BlogListPage />} />
               <Route path="/blog/:slug" element={<BlogDetailPage />} />
               <Route path="/legal/privacidade" element={<LegalPage type="privacidade" />} />

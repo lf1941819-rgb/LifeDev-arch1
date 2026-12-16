@@ -1,6 +1,6 @@
 import { measure } from '@/src/lib/measurement';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
+import { ArrowLeft, ArrowUpRight, Check } from 'lucide-react';
 import { Button } from '@/src/components/ui/Button';
 import { ResilientImage } from '@/src/components/ui/ResilientImage';
 import { LeadCaptureSection } from '@/src/components/sections/LeadCaptureSection';
@@ -105,8 +105,38 @@ export function ServicesPage() {
 
 export function ServiceDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const resolvedSlug = slug ? SLUG_ALIASES[slug] || slug : '';
-  const service = SERVICES.find((s) => s.slug === resolvedSlug) || SERVICES[0];
+  const { search, hash } = useLocation();
+
+  if (slug && SLUG_ALIASES[slug]) {
+    return <Navigate to={`/servicos/${SLUG_ALIASES[slug]}${search}${hash}`} replace />;
+  }
+
+  const service = SERVICES.find((s) => s.slug === slug);
+
+  if (!service) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-5 py-20 space-y-6">
+        <span className="font-mono text-sm font-semibold text-primary tracking-wider">ERRO 404</span>
+        <h1 className="text-3xl sm:text-5xl font-display font-bold text-dark">
+          Serviço não encontrado.
+        </h1>
+        <p className="text-ink-muted max-w-md text-base leading-relaxed">
+          O endereço acessado não corresponde a um serviço ativo na arquitetura atual da Life DevTech.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button asChild size="lg" variant="primary">
+            <Link to="/servicos">
+              <ArrowLeft className="mr-2 w-4 h-4" />
+              Ver Serviços
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link to="/">Voltar para a Página Inicial</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>

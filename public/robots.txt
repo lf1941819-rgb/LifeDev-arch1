@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /pagamento
+Disallow: /api/
+
+Sitemap: https://www.lifedevtech.com.br/sitemap.xml
