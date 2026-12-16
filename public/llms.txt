@@ -1,0 +1,47 @@
+# Life DevTech
+
+> Unidade de engenharia de software do ecossistema LE FREIRE. Criamos agentes inteligentes para operações reais: não somos uma agência, somos uma unidade de engenharia.
+
+Life DevTech desenvolve software sob medida, agentes de IA, automação de processos, sistemas web, painéis administrativos, sites profissionais, landing pages e lojas virtuais para empresas. Lead fora do horário fica sem resposta e processo manual atrasa a operação — construímos agentes de IA e sistemas que atendem, registram no CRM e executam dentro das suas regras.
+
+## Páginas principais
+
+- [Início](https://www.lifedevtech.com.br/): agentes de IA e software sob medida para empresas.
+- [Soluções](https://www.lifedevtech.com.br/solucoes): soluções de IA para problemas empresariais — a solução de IA assume a etapa repetitiva e entrega só o que exige julgamento humano.
+- [Serviços](https://www.lifedevtech.com.br/servicos): desenvolvimento de software sob medida — sistema web, painel, site, landing page, loja virtual e agentes.
+- [Portfólio](https://www.lifedevtech.com.br/portfolio): sistemas, motores e agentes já em operação e o problema que cada um resolve.
+- [Sobre](https://www.lifedevtech.com.br/sobre): unidade de engenharia de software; projetamos e construímos o que a operação precisa.
+- [Processo](https://www.lifedevtech.com.br/processo): diagnóstico, escopo fechado e entregas homologadas antes do deploy.
+- [Planos](https://www.lifedevtech.com.br/planos): modelos de contratação com escopo, prazo e investimento claros.
+- [Orçamento](https://www.lifedevtech.com.br/orcamento): peça o diagnóstico e receba proposta com escopo e investimento definidos.
+
+## Serviços
+
+- [Automações](https://www.lifedevtech.com.br/servicos/automacoes): automação de processos empresariais com registro de cada etapa e controle humano onde importa.
+- [Sistemas web](https://www.lifedevtech.com.br/servicos/sistemas-web): desenvolvimento de sistemas web sob medida com login, perfis de acesso e as regras do processo.
+- [Painéis administrativos](https://www.lifedevtech.com.br/servicos/paineis-admin): painel administrativo com leads, etapas e indicadores da operação.
+- [Sites profissionais](https://www.lifedevtech.com.br/servicos/sites-profissionais): criação de sites profissionais para empresas, rápidos, claros e integrados ao CRM.
+- [Landing pages](https://www.lifedevtech.com.br/servicos/landing-pages): landing pages para captação de leads, com lead direto no CRM ou WhatsApp.
+- [E-commerce](https://www.lifedevtech.com.br/servicos/ecommerce): desenvolvimento de lojas virtuais com catálogo, checkout e gestão de pedidos integrados.
+
+## Blog
+
+- [Blog](https://www.lifedevtech.com.br/blog): análise técnica de tecnologia, IA e engenharia aplicada à operação real.
+- [Por que sua empresa precisa de infraestrutura digital proprietária em 2026](https://www.lifedevtech.com.br/blog/por-que-site-profissional-2026): como infraestrutura digital própria conecta presença institucional e fluxo comercial.
+- [Interfaces de conversão não são só design: são engenharia de decisão](https://www.lifedevtech.com.br/blog/landing-page-nao-e-so-design): narrativa, hierarquia visual e formulário validado orientando a decisão do visitante.
+- [Quando substituir planilhas por um sistema proprietário e automação com IA](https://www.lifedevtech.com.br/blog/quando-criar-sistema-web-sob-medida): critérios que justificam substituir planilhas por software próprio.
+- [5 falhas arquiteturais que comprometem a autoridade tecnológica de uma empresa](https://www.lifedevtech.com.br/blog/erros-site-amador): falhas de arquitetura e princípios de engenharia para melhorar a experiência digital.
+- [Como conectar aquisição digital, automação e WhatsApp em um funil único](https://www.lifedevtech.com.br/blog/gerar-leads-whatsapp-trafego): conectar aquisição, formulários e WhatsApp em um processo rastreável.
+- [Diferença entre Plataforma Institucional, Interface de Conversão e Sistema Web](https://www.lifedevtech.com.br/blog/diferenca-site-lp-sistema): diferenças entre site institucional, landing page e sistema web para decidir com clareza.
+
+## Redes e contato
+
+- [LinkedIn](https://www.linkedin.com/in/leandro-freire-9b3230450/)
+- [Instagram](https://www.instagram.com/lefreire.ia/)
+- [Threads](https://www.threads.com/@lefreire.ia)
+
+## Opcional
+
+- [Privacidade](https://www.lifedevtech.com.br/legal/privacidade)
+- [Termos](https://www.lifedevtech.com.br/legal/termos)
+- [LE FREIRE](https://lefreire.ia.br/): hub de inteligência fundado e dirigido por Leandro Freire, do qual a Life DevTech é a unidade de engenharia.
