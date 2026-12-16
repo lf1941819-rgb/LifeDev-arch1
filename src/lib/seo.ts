@@ -160,7 +160,8 @@ export function resolveRouteSeo(pathname: string): RouteSeoEntry {
 
   if (normalized.startsWith('/blog/')) {
     const slug = normalized.slice('/blog/'.length);
-    const post = BLOG_POSTS.find((item) => item.slug === slug);
+    // Fonte pública atual permanece estática (BLOG_POSTS) até a integração independente admin->blog.
+    const post = BLOG_POSTS.find((item) => item.slug === slug && item.status === 'published');
     if (post) {
       return {
         path: normalized,
