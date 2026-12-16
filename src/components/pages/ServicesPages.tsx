@@ -16,6 +16,7 @@ import {
 const SLUG_ALIASES: Record<string, string> = {
   'sites-institucionais': 'sites-profissionais',
   'e-commerce': 'ecommerce',
+  'agentes-ia': 'automacoes',
 };
 
 export function ServicesPage() {

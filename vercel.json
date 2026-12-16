@@ -18,6 +18,11 @@
       "source": "/servicos/e-commerce",
       "destination": "/servicos/ecommerce",
       "permanent": true
+    },
+    {
+      "source": "/servicos/agentes-ia",
+      "destination": "/servicos/automacoes",
+      "statusCode": 301
     }
   ],
   "headers": [

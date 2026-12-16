@@ -96,6 +96,7 @@ export default function App() {
               <Route path="/servicos" element={<ServicesPage />} />
               <Route path="/servicos/sites-institucionais" element={<PreserveQueryRedirect to="/servicos/sites-profissionais" />} />
               <Route path="/servicos/e-commerce" element={<PreserveQueryRedirect to="/servicos/ecommerce" />} />
+              <Route path="/servicos/agentes-ia" element={<PreserveQueryRedirect to="/servicos/automacoes" />} />
               <Route path="/servicos/:slug" element={<ServiceDetailPage />} />
               <Route path="/portfolio" element={<PortfolioPage />} />
               <Route path="/sobre" element={<AboutPage />} />
