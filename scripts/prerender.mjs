@@ -69,10 +69,41 @@ for (const path of routes) {
   await writeFile(file, html);
   console.log(`[prerender] ${path} (${Buffer.byteLength(html)} bytes)`);
 }
+// Verified baseline: significant crawlable HTML/metadata changes deployed on 2026-12-27.
+// Update individual dates only when the corresponding page changes significantly.
+// Unknown/new routes omit lastmod until a verified date is recorded; never use build time.
+const lastmodByPath = new Map([
+  ['/', '2026-12-27'],
+  ['/solucoes', '2026-12-27'],
+  ['/servicos', '2026-12-27'],
+  ['/servicos/automacoes', '2026-12-27'],
+  ['/servicos/sistemas-web', '2026-12-27'],
+  ['/servicos/paineis-admin', '2026-12-27'],
+  ['/servicos/sites-profissionais', '2026-12-27'],
+  ['/servicos/landing-pages', '2026-12-27'],
+  ['/servicos/ecommerce', '2026-12-27'],
+  ['/portfolio', '2026-12-27'],
+  ['/sobre', '2026-12-27'],
+  ['/blog', '2026-12-27'],
+  ['/processo', '2026-12-27'],
+  ['/planos', '2026-12-27'],
+  ['/orcamento', '2026-12-27'],
+  ['/legal/privacidade', '2026-12-27'],
+  ['/legal/termos', '2026-12-27'],
+  ['/blog/por-que-site-profissional-2026', '2026-12-27'],
+  ['/blog/landing-page-nao-e-so-design', '2026-12-27'],
+  ['/blog/quando-criar-sistema-web-sob-medida', '2026-12-27'],
+  ['/blog/erros-site-amador', '2026-12-27'],
+  ['/blog/gerar-leads-whatsapp-trafego', '2026-12-27'],
+  ['/blog/diferenca-site-lp-sistema', '2026-12-27'],
+]);
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...routes.map(path => `  <url><loc>${escape(SITE_ORIGIN + path)}</loc></url>`),
+  ...routes.map(path => {
+    const lastmod = lastmodByPath.get(path);
+    return `  <url><loc>${escape(SITE_ORIGIN + path)}</loc>${lastmod ? `<lastmod>${escape(lastmod)}</lastmod>` : ''}</url>`;
+  }),
   '</urlset>',
 ].join('\n') + '\n';
 await writeFile(join(dist, 'sitemap.xml'), sitemap);
