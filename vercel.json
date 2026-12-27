@@ -27,6 +27,96 @@
       "source": "/servicos/agentes-ia",
       "destination": "/servicos/automacoes",
       "statusCode": 301
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/solucoes.html",
+      "destination": "/solucoes",
+      "permanent": true
+    },
+    {
+      "source": "/servicos.html",
+      "destination": "/servicos",
+      "permanent": true
+    },
+    {
+      "source": "/servicos/automacoes.html",
+      "destination": "/servicos/automacoes",
+      "permanent": true
+    },
+    {
+      "source": "/servicos/sistemas-web.html",
+      "destination": "/servicos/sistemas-web",
+      "permanent": true
+    },
+    {
+      "source": "/servicos/paineis-admin.html",
+      "destination": "/servicos/paineis-admin",
+      "permanent": true
+    },
+    {
+      "source": "/servicos/sites-profissionais.html",
+      "destination": "/servicos/sites-profissionais",
+      "permanent": true
+    },
+    {
+      "source": "/servicos/landing-pages.html",
+      "destination": "/servicos/landing-pages",
+      "permanent": true
+    },
+    {
+      "source": "/servicos/ecommerce.html",
+      "destination": "/servicos/ecommerce",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio.html",
+      "destination": "/portfolio",
+      "permanent": true
+    },
+    {
+      "source": "/sobre.html",
+      "destination": "/sobre",
+      "permanent": true
+    },
+    {
+      "source": "/blog.html",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/processo.html",
+      "destination": "/processo",
+      "permanent": true
+    },
+    {
+      "source": "/planos.html",
+      "destination": "/planos",
+      "permanent": true
+    },
+    {
+      "source": "/orcamento.html",
+      "destination": "/orcamento",
+      "permanent": true
+    },
+    {
+      "source": "/legal/privacidade.html",
+      "destination": "/legal/privacidade",
+      "permanent": true
+    },
+    {
+      "source": "/legal/termos.html",
+      "destination": "/legal/termos",
+      "permanent": true
+    },
+    {
+      "source": "/blog/:slug.html",
+      "destination": "/blog/:slug",
+      "permanent": true
     }
   ],
   "headers": [
@@ -142,32 +232,8 @@
       "destination": "/legal/termos.html"
     },
     {
-      "source": "/blog/por-que-site-profissional-2026",
-      "destination": "/blog/por-que-site-profissional-2026.html"
-    },
-    {
-      "source": "/blog/landing-page-nao-e-so-design",
-      "destination": "/blog/landing-page-nao-e-so-design.html"
-    },
-    {
-      "source": "/blog/quando-criar-sistema-web-sob-medida",
-      "destination": "/blog/quando-criar-sistema-web-sob-medida.html"
-    },
-    {
-      "source": "/blog/erros-site-amador",
-      "destination": "/blog/erros-site-amador.html"
-    },
-    {
-      "source": "/blog/gerar-leads-whatsapp-trafego",
-      "destination": "/blog/gerar-leads-whatsapp-trafego.html"
-    },
-    {
-      "source": "/blog/diferenca-site-lp-sistema",
-      "destination": "/blog/diferenca-site-lp-sistema.html"
-    },
-    {
       "source": "/blog/:slug",
-      "destination": "/_spa.html"
+      "destination": "/blog/:slug.html"
     },
     {
       "source": "/pagamento",

@@ -1,3 +1,4 @@
+import { usePrerender } from '@/src/hooks/usePrerender';
 import { Outlet, Link, useLocation, useOutletContext } from 'react-router-dom';
 import { Menu, X, ArrowUpRight, MessageCircle, Mail, Phone, ChevronRight, Instagram, Linkedin } from 'lucide-react';
 import { Suspense, useState, useEffect, type SVGProps } from 'react';
@@ -48,11 +49,15 @@ export function usePublicSite() {
 }
 
 export function PublicLayout() {
+  const prerender = usePrerender();
   const { settings } = useSiteSettings();
+  const year = prerender && typeof document !== 'undefined'
+    ? Number(document.getElementById('root')?.dataset.renderYear) || new Date().getFullYear()
+    : new Date().getFullYear();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { pathname, search } = useLocation();
-  const measurementAvailable = isMeasurementPage();
+  const measurementAvailable = !prerender && isMeasurementPage();
   const [showMeasurementChoice, setShowMeasurementChoice] = useState(() => measurementAvailable && !readMeasurementConsent());
   const [personalizing, setPersonalizing] = useState(false);
   const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
@@ -409,7 +414,7 @@ export function PublicLayout() {
           <div className="pt-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-1.5">
               <p className="text-xs text-zinc-400">
-                © {new Date().getFullYear()} Life DevTech | Engenharia de Software, Sistemas e Inteligência Aplicada.
+                © {year} Life DevTech | Engenharia de Software, Sistemas e Inteligência Aplicada.
               </p>
             </div>
 

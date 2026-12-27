@@ -1,3 +1,4 @@
+import { usePrerender } from '@/src/hooks/usePrerender';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Check } from 'lucide-react';
@@ -84,6 +85,7 @@ const NEURAL_LINKS: [number, number][] = [
 ];
 
 export function ProprietaryModelsSection() {
+  const prerender = usePrerender();
   const [stageId, setStageId] = useState<string>('domain');
   const stage = INFERENCE_STAGES.find((s) => s.id === stageId) || INFERENCE_STAGES[0];
 
@@ -94,7 +96,7 @@ export function ProprietaryModelsSection() {
     >
       <div className="section-container space-y-12">
         <motion.div
-          initial={typeof window === 'undefined' ? false : { opacity: 0, y: 18 }}
+          initial={prerender ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}

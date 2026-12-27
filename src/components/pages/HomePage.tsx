@@ -1,3 +1,4 @@
+import { usePrerender } from '@/src/hooks/usePrerender';
 import { formatArticleDate } from '@/src/lib/utils';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -22,6 +23,7 @@ import {
 } from '@/src/constants';
 
 export function HomePage() {
+  const prerender = usePrerender();
   const { settings, whatsappUrl } = usePublicSite();
   const [modalAgent, setModalAgent] = useState<AgentProfile | null>(null);
 
@@ -46,7 +48,7 @@ export function HomePage() {
       <section className="py-20 lg:py-28 bg-dark text-white border-b border-graphite-border">
         <div className="section-container space-y-12">
           <motion.div
-            initial={typeof window === 'undefined' ? false : { opacity: 0, y: 18 }}
+            initial={prerender ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45 }}
@@ -74,7 +76,7 @@ export function HomePage() {
             {ARCHITECTURE_SHOWCASES.map((arch, idx) => (
               <motion.div
                 key={arch.id}
-                initial={typeof window === 'undefined' ? false : { opacity: 0, y: 20 }}
+                initial={prerender ? false : { opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.4, delay: idx * 0.08 }}

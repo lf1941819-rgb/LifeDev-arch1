@@ -1,3 +1,4 @@
+import { usePrerender } from '@/src/hooks/usePrerender';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -20,6 +21,7 @@ import { usePublicSite } from '@/src/components/layouts/PublicLayout';
 type BudgetFormValues = z.input<typeof budgetSchema>;
 
 export function BudgetPage() {
+  const prerender = usePrerender();
   const { contactEmail, whatsappUrl } = usePublicSite();
 
   const {
@@ -136,7 +138,7 @@ export function BudgetPage() {
                   </Button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit(onSubmit)} onChange={startForm} className="space-y-6" noValidate>
+                <form inert={prerender} onSubmit={handleSubmit(onSubmit)} onChange={startForm} className="space-y-6" noValidate>
                   <div className="border-b border-surface-border pb-5">
                     <h2 className="text-2xl font-display font-bold text-dark">
                       Briefing de Projeto

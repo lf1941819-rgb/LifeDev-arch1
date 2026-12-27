@@ -48,6 +48,14 @@ async function startServer() {
         const query = request.originalUrl.includes('?') ? request.originalUrl.slice(request.originalUrl.indexOf('?')) : '';
         return response.redirect(308, `${cleanPath}${query}`);
       }
+      // The generated files are internal rewrite destinations, not alternate public URLs.
+      const htmlPath = request.path.endsWith('.html') ? request.path.slice(0, -5) : '';
+      if (request.path === '/index.html' || (htmlPath && /^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(htmlPath)
+          && SPA_ROUTE_PATTERNS.some(pattern => pattern.test(htmlPath))
+          && existsSync(path.join(dist, request.path.slice(1))))) {
+        const query = request.originalUrl.includes('?') ? request.originalUrl.slice(request.originalUrl.indexOf('?')) : '';
+        return response.redirect(308, (request.path === '/index.html' ? '/' : htmlPath) + query);
+      }
       const redirectRule = PERMANENT_REDIRECTS[request.path];
       if (redirectRule) {
         const query = request.originalUrl.includes('?') ? request.originalUrl.slice(request.originalUrl.indexOf('?')) : '';
@@ -66,10 +74,8 @@ async function startServer() {
     });
     app.use(express.static(dist, { redirect: false }));
     app.get('*', (request, response) => {
-      if (SPA_ROUTE_PATTERNS.some((pattern) => pattern.test(request.path))) {
-        if (/^\/(admin(?:\/|$)|pagamento$)/.test(request.path)) {
-          response.set('X-Robots-Tag', 'noindex, nofollow');
-        }
+      if (/^\/(admin(?:\/|$)|pagamento$)/.test(request.path)) {
+        response.set('X-Robots-Tag', 'noindex, nofollow');
         return response.sendFile(path.join(dist, '_spa.html'));
       }
       return response.status(404).sendFile(path.join(dist, '404.html'));

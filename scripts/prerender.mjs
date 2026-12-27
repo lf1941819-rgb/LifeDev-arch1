@@ -4,20 +4,18 @@ import { render, resolveRouteSeo, publicSeoPaths, SITE_ORIGIN } from '../build/p
 
 const dist = 'dist';
 const template = await readFile(join(dist, 'index.html'), 'utf8');
-const sitemap = await readFile(join(dist, 'sitemap.xml'), 'utf8');
 const routes = publicSeoPaths();
-const sitemapPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => {
-  const parsed = new URL(url);
-  if (parsed.origin !== SITE_ORIGIN || parsed.search || parsed.hash) throw new Error(`Invalid sitemap URL: ${url}`);
-  return parsed.pathname;
-});
-if (new Set(routes).size !== routes.length || new Set(sitemapPaths).size !== sitemapPaths.length ||
-    routes.length !== sitemapPaths.length || routes.some(path => !sitemapPaths.includes(path))) {
-  throw new Error('Public SEO routes and sitemap must match.');
+if (new Set(routes).size !== routes.length ||
+    routes.some(path => !/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/.test(path))) {
+  throw new Error('Invalid or duplicate public SEO routes.');
 }
 const config = JSON.parse(await readFile('vercel.json', 'utf8'));
 for (const path of routes.filter(path => path !== '/')) {
-  if (!config.rewrites.some(rule => rule.source === path && rule.destination === path + '.html')) {
+  const route = path.startsWith('/blog/') ? '/blog/:slug' : path;
+  if (!config.redirects.some(rule => rule.source === route + '.html' && rule.destination === route && rule.permanent === true)) {
+    throw new Error(`Missing canonical HTML redirect: ${path}`);
+  }
+  if (!config.rewrites.some(rule => rule.source === route && rule.destination === route + '.html')) {
     throw new Error(`Missing prerender routing in vercel.json: ${path}`);
   }
 }
@@ -63,11 +61,20 @@ for (const path of routes) {
   }
   const file = join(dist, path === '/' ? 'index.html' : path.slice(1) + '.html');
   await mkdir(dirname(file), { recursive: true });
-  // Forms require React handlers: prevent native submission before the client mounts.
-  const staticMarkup = markup.replace(/<form(?=\s|>)/g, '<form inert=""');
-  const html = withSeo(template, seo).replace(root, () => `<div id="root">${staticMarkup}</div>`);
+  // Static forms are inert in React itself, so the server and hydration markup agree.
+  if ([...markup.matchAll(/<form\b[^>]*>/g)].some(([form]) => !/\sinert(?:=|\s|>)/.test(form))) {
+    throw new Error(`Interactive form before hydration: ${path}`);
+  }
+  const html = withSeo(template, seo).replace(root, () => `<div id="root" data-prerendered="true" data-render-year="${new Date().getFullYear()}">${markup}</div>`);
   await writeFile(file, html);
   console.log(`[prerender] ${path} (${Buffer.byteLength(html)} bytes)`);
 }
+const sitemap = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...routes.map(path => `  <url><loc>${escape(SITE_ORIGIN + path)}</loc></url>`),
+  '</urlset>',
+].join('\n') + '\n';
+await writeFile(join(dist, 'sitemap.xml'), sitemap);
 await rm('build/prerender', { recursive: true, force: true });
 console.log(`[prerender] ${routes.length} public pages verified.`);

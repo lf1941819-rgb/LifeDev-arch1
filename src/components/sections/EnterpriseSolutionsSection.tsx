@@ -1,3 +1,4 @@
+import { usePrerender } from '@/src/hooks/usePrerender';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
@@ -7,6 +8,7 @@ import { Button } from '@/src/components/ui/Button';
 import { cn } from '@/src/lib/utils';
 
 export function EnterpriseSolutionsSection() {
+  const prerender = usePrerender();
   const [selectedId, setSelectedId] = useState<string>(ENTERPRISE_SOLUTIONS[0].id);
   const active =
     ENTERPRISE_SOLUTIONS.find((s) => s.id === selectedId) || ENTERPRISE_SOLUTIONS[0];
@@ -18,7 +20,7 @@ export function EnterpriseSolutionsSection() {
     >
       <div className="section-container space-y-12">
         <motion.div
-          initial={typeof window === 'undefined' ? false : { opacity: 0, y: 18 }}
+          initial={prerender ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
@@ -101,7 +103,7 @@ export function EnterpriseSolutionsSection() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={active.id}
-                initial={typeof window === 'undefined' ? false : { opacity: 0, y: 8 }}
+                initial={prerender ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.18 }}

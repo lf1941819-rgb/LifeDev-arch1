@@ -1,3 +1,4 @@
+import { usePrerender } from '@/src/hooks/usePrerender';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -11,6 +12,7 @@ import { usePublicSite } from '@/src/components/layouts/PublicLayout';
 type LeadFormValues = z.input<typeof diagnosisSchema>;
 
 export function LeadCaptureSection() {
+  const prerender = usePrerender();
   const { contactEmail, whatsappUrl } = usePublicSite();
 
   const {
@@ -105,7 +107,7 @@ export function LeadCaptureSection() {
                   </Button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit(onSubmit)} onChange={startForm} className="space-y-5" noValidate>
+                <form inert={prerender} onSubmit={handleSubmit(onSubmit)} onChange={startForm} className="space-y-5" noValidate>
                   <div className="border-b border-surface-border pb-4 flex items-center justify-between gap-4">
                     <div>
                       <h3 className="text-xl font-display font-bold text-dark">

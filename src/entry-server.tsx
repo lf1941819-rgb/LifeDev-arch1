@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom';
 import { AppRoutes } from './App';
@@ -16,6 +17,6 @@ const publicPages = {
 
 export function render(path: string): string {
   return renderToString(
-    <StaticRouter location={path}><AppRoutes publicPages={publicPages} /></StaticRouter>,
+    <StrictMode><StaticRouter location={path}><AppRoutes publicPages={publicPages} /></StaticRouter></StrictMode>,
   );
 }

@@ -1,3 +1,4 @@
+import { usePrerender } from '@/src/hooks/usePrerender';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, RotateCcw, ArrowRight, ArrowUpRight } from 'lucide-react';
@@ -156,6 +157,7 @@ interface IntelligenceArchitectureSectionProps {
 export function IntelligenceArchitectureSection({
   onSelectAgent,
 }: IntelligenceArchitectureSectionProps) {
+  const prerender = usePrerender();
   const [scenarioId, setScenarioId] = useState<string>(SCENARIOS[0].id);
   const [activeStep, setActiveStep] = useState<number>(2);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -455,7 +457,7 @@ export function IntelligenceArchitectureSection({
           <AnimatePresence mode="wait">
             <motion.div
               key={`${scenario.id}-${activeStep}`}
-              initial={typeof window === 'undefined' ? false : { opacity: 0, y: 6 }}
+              initial={prerender ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}

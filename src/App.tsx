@@ -210,6 +210,26 @@ export function AppRoutes({ publicPages = defaultPublicPages }: { publicPages?: 
   );
 }
 
-export default function App() {
-  return <BrowserRouter><AppRoutes /></BrowserRouter>;
+// Preload only the group needed for the initial static route. Other pages remain lazy.
+export async function initialPublicPages(path: string): Promise<PublicPages> {
+  const normalized = path.replace(/\/+$/, '') || '/';
+  if (normalized === '/orcamento') {
+    const { BudgetPage } = await import('./components/pages/BudgetPage');
+    return { ...defaultPublicPages, BudgetPage };
+  }
+  if (normalized === '/solucoes' || normalized === '/servicos' || normalized.startsWith('/servicos/') ||
+      normalized === '/processo' || normalized === '/planos') {
+    const pages = await import('./components/pages/ServicesPages');
+    return { ...defaultPublicPages, ...pages };
+  }
+  if (normalized === '/portfolio' || normalized === '/sobre' || normalized === '/blog' ||
+      normalized.startsWith('/blog/') || normalized.startsWith('/legal/')) {
+    const pages = await import('./components/pages/PortfolioAboutPages');
+    return { ...defaultPublicPages, ...pages };
+  }
+  return defaultPublicPages;
+}
+
+export default function App({ publicPages }: { publicPages?: PublicPages }) {
+  return <BrowserRouter><AppRoutes publicPages={publicPages} /></BrowserRouter>;
 }

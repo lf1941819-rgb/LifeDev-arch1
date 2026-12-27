@@ -1,3 +1,4 @@
+import { usePrerender } from '@/src/hooks/usePrerender';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Check, Cpu, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -14,6 +15,7 @@ interface AgentTeamExplorerSectionProps {
 export function AgentTeamExplorerSection({
   onOpenDossier,
 }: AgentTeamExplorerSectionProps) {
+  const prerender = usePrerender();
   const [selectedId, setSelectedId] = useState<AgentProfile['id']>('lyra');
   const activeIndex = AI_AGENTS.findIndex((a) => a.id === selectedId);
   const activeAgent = AI_AGENTS[activeIndex] || AI_AGENTS[0];
@@ -31,7 +33,7 @@ export function AgentTeamExplorerSection({
       <div className="section-container space-y-12">
         {/* Section Header */}
         <motion.div
-          initial={typeof window === 'undefined' ? false : { opacity: 0, y: 18 }}
+          initial={prerender ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
@@ -110,7 +112,7 @@ export function AgentTeamExplorerSection({
           <AnimatePresence mode="wait">
             <motion.div
               key={activeAgent.id}
-              initial={typeof window === 'undefined' ? false : { opacity: 0, y: 10 }}
+              initial={prerender ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.24 }}
