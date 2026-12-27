@@ -2,7 +2,10 @@
   "framework": "vite",
   "trailingSlash": false,
   "git": {
-    "deploymentEnabled": { "main": false, "fix/lifedevtech-recovery-2026-12-14": false }
+    "deploymentEnabled": {
+      "main": false,
+      "fix/lifedevtech-recovery-2026-12-14": false
+    }
   },
   "redirects": [
     {
@@ -29,40 +32,154 @@
   "headers": [
     {
       "source": "/admin",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/admin/:path*",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/pagamento",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/robots.txt",
-      "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }]
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
     },
     {
       "source": "/sitemap.xml",
-      "headers": [{ "key": "Content-Type", "value": "application/xml; charset=utf-8" }]
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/xml; charset=utf-8"
+        }
+      ]
     }
   ],
   "rewrites": [
-    { "source": "/solucoes", "destination": "/index.html" },
-    { "source": "/servicos", "destination": "/index.html" },
-    { "source": "/servicos/(automacoes|sistemas-web|paineis-admin|sites-profissionais|landing-pages|ecommerce)", "destination": "/index.html" },
-    { "source": "/portfolio", "destination": "/index.html" },
-    { "source": "/sobre", "destination": "/index.html" },
-    { "source": "/processo", "destination": "/index.html" },
-    { "source": "/planos", "destination": "/index.html" },
-    { "source": "/orcamento", "destination": "/index.html" },
-    { "source": "/pagamento", "destination": "/index.html" },
-    { "source": "/blog", "destination": "/index.html" },
-    { "source": "/blog/:slug", "destination": "/index.html" },
-    { "source": "/legal/privacidade", "destination": "/index.html" },
-    { "source": "/legal/termos", "destination": "/index.html" },
-    { "source": "/admin", "destination": "/index.html" },
-    { "source": "/admin/:path*", "destination": "/index.html" }
+    {
+      "source": "/solucoes",
+      "destination": "/solucoes.html"
+    },
+    {
+      "source": "/servicos",
+      "destination": "/servicos.html"
+    },
+    {
+      "source": "/servicos/automacoes",
+      "destination": "/servicos/automacoes.html"
+    },
+    {
+      "source": "/servicos/sistemas-web",
+      "destination": "/servicos/sistemas-web.html"
+    },
+    {
+      "source": "/servicos/paineis-admin",
+      "destination": "/servicos/paineis-admin.html"
+    },
+    {
+      "source": "/servicos/sites-profissionais",
+      "destination": "/servicos/sites-profissionais.html"
+    },
+    {
+      "source": "/servicos/landing-pages",
+      "destination": "/servicos/landing-pages.html"
+    },
+    {
+      "source": "/servicos/ecommerce",
+      "destination": "/servicos/ecommerce.html"
+    },
+    {
+      "source": "/portfolio",
+      "destination": "/portfolio.html"
+    },
+    {
+      "source": "/sobre",
+      "destination": "/sobre.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/blog.html"
+    },
+    {
+      "source": "/processo",
+      "destination": "/processo.html"
+    },
+    {
+      "source": "/planos",
+      "destination": "/planos.html"
+    },
+    {
+      "source": "/orcamento",
+      "destination": "/orcamento.html"
+    },
+    {
+      "source": "/legal/privacidade",
+      "destination": "/legal/privacidade.html"
+    },
+    {
+      "source": "/legal/termos",
+      "destination": "/legal/termos.html"
+    },
+    {
+      "source": "/blog/por-que-site-profissional-2026",
+      "destination": "/blog/por-que-site-profissional-2026.html"
+    },
+    {
+      "source": "/blog/landing-page-nao-e-so-design",
+      "destination": "/blog/landing-page-nao-e-so-design.html"
+    },
+    {
+      "source": "/blog/quando-criar-sistema-web-sob-medida",
+      "destination": "/blog/quando-criar-sistema-web-sob-medida.html"
+    },
+    {
+      "source": "/blog/erros-site-amador",
+      "destination": "/blog/erros-site-amador.html"
+    },
+    {
+      "source": "/blog/gerar-leads-whatsapp-trafego",
+      "destination": "/blog/gerar-leads-whatsapp-trafego.html"
+    },
+    {
+      "source": "/blog/diferenca-site-lp-sistema",
+      "destination": "/blog/diferenca-site-lp-sistema.html"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/_spa.html"
+    },
+    {
+      "source": "/pagamento",
+      "destination": "/_spa.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/_spa.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/_spa.html"
+    }
   ]
 }

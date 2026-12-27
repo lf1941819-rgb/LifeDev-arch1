@@ -31,7 +31,7 @@ export function AgentTeamExplorerSection({
       <div className="section-container space-y-12">
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={typeof window === 'undefined' ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
@@ -110,7 +110,7 @@ export function AgentTeamExplorerSection({
           <AnimatePresence mode="wait">
             <motion.div
               key={activeAgent.id}
-              initial={{ opacity: 0, y: 10 }}
+              initial={typeof window === 'undefined' ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.24 }}

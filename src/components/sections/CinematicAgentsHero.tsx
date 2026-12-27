@@ -194,7 +194,7 @@ export function CinematicAgentsHero({ settings, onSelectAgent }: CinematicAgents
           {/* LEFT EDITORIAL COLUMN — SLIM, CLEAN, GOOGLE-GRADE HIERARCHY */}
           <div className="lg:col-span-5 space-y-8 z-30">
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
+              initial={typeof window === 'undefined' ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="space-y-6"
@@ -218,7 +218,7 @@ export function CinematicAgentsHero({ settings, onSelectAgent }: CinematicAgents
 
             {/* Refined CTA Row */}
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
+              initial={typeof window === 'undefined' ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
               className="flex flex-wrap items-center gap-3.5"
@@ -581,7 +581,7 @@ function HeroAgentCharacter({
   return (
     <motion.div
       style={reduceMotion ? undefined : { x: shiftX, y: shiftY }}
-      initial={{ opacity: 0, scale: 0.95 }}
+      initial={typeof window === 'undefined' ? false : { opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.65, delay: 0.07 * index, ease: [0.16, 1, 0.3, 1] }}
       className={cn('absolute', slot.posClass, slot.sizeClass, slot.zClass)}

@@ -244,3 +244,8 @@ export function applySeoToDocument(entry: RouteSeoEntry) {
     removeMetaTag('property', 'og:url');
   }
 }
+
+/** Public indexable routes; shared by the production prerender and route SEO. */
+export function publicSeoPaths(): string[] {
+  return [...Object.keys(STATIC_ROUTE_SEO), ...BLOG_POSTS.filter(post => post.status === 'published').map(post => `/blog/${post.slug}`)];
+}

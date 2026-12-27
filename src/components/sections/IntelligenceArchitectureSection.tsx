@@ -455,7 +455,7 @@ export function IntelligenceArchitectureSection({
           <AnimatePresence mode="wait">
             <motion.div
               key={`${scenario.id}-${activeStep}`}
-              initial={{ opacity: 0, y: 6 }}
+              initial={typeof window === 'undefined' ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}

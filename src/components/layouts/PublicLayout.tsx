@@ -333,6 +333,11 @@ export function PublicLayout() {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/servicos/landing-pages" className="hover:text-white transition-colors">
+                    Landing Pages
+                  </Link>
+                </li>
+                <li>
                   <Link to="/servicos/ecommerce" className="hover:text-white transition-colors">
                     Infraestrutura de Venda Digital
                   </Link>

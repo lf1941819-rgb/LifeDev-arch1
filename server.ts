@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import express from 'express';
 import path from 'node:path';
 import { createServer as createViteServer } from 'vite';
@@ -54,10 +55,22 @@ async function startServer() {
       }
       return next();
     });
-    app.use(express.static(dist));
+    // Exact prerendered HTML takes precedence over directories such as /servicos.
+    app.get('*', (request, response, next) => {
+      if (request.path !== '/' && /^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(request.path)
+          && SPA_ROUTE_PATTERNS.some(pattern => pattern.test(request.path))) {
+        const file = path.join(dist, request.path.slice(1) + '.html');
+        if (existsSync(file)) return response.sendFile(file);
+      }
+      return next();
+    });
+    app.use(express.static(dist, { redirect: false }));
     app.get('*', (request, response) => {
       if (SPA_ROUTE_PATTERNS.some((pattern) => pattern.test(request.path))) {
-        return response.sendFile(path.join(dist, 'index.html'));
+        if (/^\/(admin(?:\/|$)|pagamento$)/.test(request.path)) {
+          response.set('X-Robots-Tag', 'noindex, nofollow');
+        }
+        return response.sendFile(path.join(dist, '_spa.html'));
       }
       return response.status(404).sendFile(path.join(dist, '404.html'));
     });

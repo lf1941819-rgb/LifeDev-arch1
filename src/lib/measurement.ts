@@ -48,6 +48,7 @@ export function readMeasurementConsent(): MeasurementConsent | null {
 }
 
 export function isMeasurementPage() {
+  if (typeof window === 'undefined') return false;
   if (window.location.origin !== siteOrigin) return false;
   try {
     if (/^\/(?:admin|auth|login)(?:\/|$)/i.test(decodeURIComponent(window.location.pathname))) return false;

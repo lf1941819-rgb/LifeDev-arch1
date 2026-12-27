@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { MotionConfig } from 'motion/react';
 import { ArrowLeft } from 'lucide-react';
 import { PublicLayout } from './components/layouts/PublicLayout';
@@ -81,116 +81,135 @@ function PageNotFound() {
   );
 }
 
-export default function App() {
+type PublicPages = {
+  HomePage: ComponentType;
+  BudgetPage: ComponentType;
+  ServicesPage: ComponentType;
+  ServiceDetailPage: ComponentType;
+  SolutionsPage: ComponentType;
+  ProcessPlansPage: ComponentType;
+  PortfolioPage: ComponentType;
+  AboutPage: ComponentType;
+  BlogListPage: ComponentType;
+  BlogDetailPage: ComponentType;
+  LegalPage: ComponentType<{ type: 'privacidade' | 'termos' }>;
+};
+
+const defaultPublicPages: PublicPages = { HomePage, BudgetPage, ServicesPage, ServiceDetailPage, SolutionsPage, ProcessPlansPage, PortfolioPage, AboutPage, BlogListPage, BlogDetailPage, LegalPage };
+
+export function AppRoutes({ publicPages = defaultPublicPages }: { publicPages?: PublicPages }) {
+  const { HomePage, BudgetPage, ServicesPage, ServiceDetailPage, SolutionsPage, ProcessPlansPage, PortfolioPage, AboutPage, BlogListPage, BlogDetailPage, LegalPage } = publicPages;
   return (
     <MotionConfig reducedMotion="user">
-      <BrowserRouter>
-        <SeoManager />
-        <ScrollManager />
-        <Suspense fallback={<div role="status" className="min-h-screen bg-dark text-zinc-200 p-8">Carregando…</div>}>
-          <Routes>
-            {/* Public Surfaces */}
-            <Route element={<PublicLayout />}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/solucoes" element={<SolutionsPage />} />
-              <Route path="/servicos" element={<ServicesPage />} />
-              <Route path="/servicos/sites-institucionais" element={<PreserveQueryRedirect to="/servicos/sites-profissionais" />} />
-              <Route path="/servicos/e-commerce" element={<PreserveQueryRedirect to="/servicos/ecommerce" />} />
-              <Route path="/servicos/agentes-ia" element={<PreserveQueryRedirect to="/servicos/automacoes" />} />
-              <Route path="/servicos/:slug" element={<ServiceDetailPage />} />
-              <Route path="/portfolio" element={<PortfolioPage />} />
-              <Route path="/sobre" element={<AboutPage />} />
-              <Route path="/processo" element={<ProcessPlansPage />} />
-              <Route path="/planos" element={<ProcessPlansPage />} />
-              <Route path="/orcamento" element={<BudgetPage />} />
-              <Route path="/pagamento" element={<PaymentPage />} />
-              <Route path="/contato" element={<PreserveQueryRedirect to="/orcamento" />} />
-              <Route path="/blog" element={<BlogListPage />} />
-              <Route path="/blog/:slug" element={<BlogDetailPage />} />
-              <Route path="/legal/privacidade" element={<LegalPage type="privacidade" />} />
-              <Route path="/legal/termos" element={<LegalPage type="termos" />} />
-              <Route path="*" element={<PageNotFound />} />
-            </Route>
+      <SeoManager />
+      <ScrollManager />
+      <Suspense fallback={<div role="status" className="min-h-screen bg-dark text-zinc-200 p-8">Carregando…</div>}>
+        <Routes>
+          {/* Public Surfaces */}
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/solucoes" element={<SolutionsPage />} />
+            <Route path="/servicos" element={<ServicesPage />} />
+            <Route path="/servicos/sites-institucionais" element={<PreserveQueryRedirect to="/servicos/sites-profissionais" />} />
+            <Route path="/servicos/e-commerce" element={<PreserveQueryRedirect to="/servicos/ecommerce" />} />
+            <Route path="/servicos/agentes-ia" element={<PreserveQueryRedirect to="/servicos/automacoes" />} />
+            <Route path="/servicos/:slug" element={<ServiceDetailPage />} />
+            <Route path="/portfolio" element={<PortfolioPage />} />
+            <Route path="/sobre" element={<AboutPage />} />
+            <Route path="/processo" element={<ProcessPlansPage />} />
+            <Route path="/planos" element={<ProcessPlansPage />} />
+            <Route path="/orcamento" element={<BudgetPage />} />
+            <Route path="/pagamento" element={<PaymentPage />} />
+            <Route path="/contato" element={<PreserveQueryRedirect to="/orcamento" />} />
+            <Route path="/blog" element={<BlogListPage />} />
+            <Route path="/blog/:slug" element={<BlogDetailPage />} />
+            <Route path="/legal/privacidade" element={<LegalPage type="privacidade" />} />
+            <Route path="/legal/termos" element={<LegalPage type="termos" />} />
+            <Route path="*" element={<PageNotFound />} />
+          </Route>
 
-            {/* Admin Login */}
-            <Route path="/admin/login" element={<AdminLoginPage />} />
+          {/* Admin Login */}
+          <Route path="/admin/login" element={<AdminLoginPage />} />
 
-            {/* Admin Operational Shell */}
-            <Route element={<AuthGuard />}>
-              <Route element={<AdminLayout />}>
-                <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-                <Route path="/admin/dashboard" element={<AdminDashboard />} />
-                <Route path="/admin/portfolio" element={<PortfolioManagement />} />
-                <Route path="/admin/posts" element={<PostsManagement />} />
-                <Route path="/admin/settings" element={<Navigate to="/admin/config/settings" replace />} />
-                <Route path="/admin/leads" element={<Navigate to="/admin/crm/leads" replace />} />
-                <Route path="/admin/crm/leads" element={<LeadsManagement />} />
-                <Route
-                  path="/admin/financeiro/orders"
-                  element={
-                    <AdminSectionPlaceholder
-                      title="Pedidos & Vendas"
-                      description="Consulta de pedidos registrados na base comercial."
-                      mode="orders"
-                    />
-                  }
-                />
-                <Route
-                  path="/admin/conteudo/paginas"
-                  element={
-                    <AdminSectionPlaceholder
-                      title="Gestão de Páginas"
-                      description="Estrutura de páginas institucionais e rotas públicas ativas na plataforma."
-                      mode="pages"
-                    />
-                  }
-                />
-                <Route
-                  path="/admin/conteudo/servicos"
-                  element={
-                    <AdminSectionPlaceholder
-                      title="Catálogo de Serviços"
-                      description="Competências técnicas e faixas comerciais publicadas na Life DevTech."
-                      mode="services"
-                    />
-                  }
-                />
-                <Route
-                  path="/admin/conteudo/blog"
-                  element={
-                    <AdminSectionPlaceholder
-                      title="Publicações do Blog"
-                      description="Postagens cadastradas na base de conteúdo."
-                      mode="blog"
-                    />
-                  }
-                />
-                <Route
-                  path="/admin/midia/files"
-                  element={
-                    <AdminSectionPlaceholder
-                      title="Biblioteca de Mídia"
-                      description="Ativos visuais proprietários gerados e integrados à aplicação."
-                      mode="media"
-                    />
-                  }
-                />
-                <Route
-                  path="/admin/observabilidade/audit-logs"
-                  element={
-                    <AdminSectionPlaceholder
-                      title="Registros de Auditoria"
-                      description="Histórico operacional e monitoramento de eventos administrativos."
-                      mode="audit"
-                    />
-                  }
-                />
-                <Route path="/admin/config/settings" element={<SiteSettings />} />
-              </Route>
+          {/* Admin Operational Shell */}
+          <Route element={<AuthGuard />}>
+            <Route element={<AdminLayout />}>
+              <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/admin/portfolio" element={<PortfolioManagement />} />
+              <Route path="/admin/posts" element={<PostsManagement />} />
+              <Route path="/admin/settings" element={<Navigate to="/admin/config/settings" replace />} />
+              <Route path="/admin/leads" element={<Navigate to="/admin/crm/leads" replace />} />
+              <Route path="/admin/crm/leads" element={<LeadsManagement />} />
+              <Route
+                path="/admin/financeiro/orders"
+                element={
+                  <AdminSectionPlaceholder
+                    title="Pedidos & Vendas"
+                    description="Consulta de pedidos registrados na base comercial."
+                    mode="orders"
+                  />
+                }
+              />
+              <Route
+                path="/admin/conteudo/paginas"
+                element={
+                  <AdminSectionPlaceholder
+                    title="Gestão de Páginas"
+                    description="Estrutura de páginas institucionais e rotas públicas ativas na plataforma."
+                    mode="pages"
+                  />
+                }
+              />
+              <Route
+                path="/admin/conteudo/servicos"
+                element={
+                  <AdminSectionPlaceholder
+                    title="Catálogo de Serviços"
+                    description="Competências técnicas e faixas comerciais publicadas na Life DevTech."
+                    mode="services"
+                  />
+                }
+              />
+              <Route
+                path="/admin/conteudo/blog"
+                element={
+                  <AdminSectionPlaceholder
+                    title="Publicações do Blog"
+                    description="Postagens cadastradas na base de conteúdo."
+                    mode="blog"
+                  />
+                }
+              />
+              <Route
+                path="/admin/midia/files"
+                element={
+                  <AdminSectionPlaceholder
+                    title="Biblioteca de Mídia"
+                    description="Ativos visuais proprietários gerados e integrados à aplicação."
+                    mode="media"
+                  />
+                }
+              />
+              <Route
+                path="/admin/observabilidade/audit-logs"
+                element={
+                  <AdminSectionPlaceholder
+                    title="Registros de Auditoria"
+                    description="Histórico operacional e monitoramento de eventos administrativos."
+                    mode="audit"
+                  />
+                }
+              />
+              <Route path="/admin/config/settings" element={<SiteSettings />} />
             </Route>
-          </Routes>
-        </Suspense>
-      </BrowserRouter>
+          </Route>
+        </Routes>
+      </Suspense>
     </MotionConfig>
   );
+}
+
+export default function App() {
+  return <BrowserRouter><AppRoutes /></BrowserRouter>;
 }
